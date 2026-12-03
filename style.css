@@ -17,7 +17,6 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
-  background-image: url("https://www.fancyparts.com/fancyparts/cg/pattern/dot_01/dot-01-15.gif");
   background-color:#d1f1e4;
   background-repeat: repeat;
 }
