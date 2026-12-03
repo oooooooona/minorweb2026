@@ -5,14 +5,258 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>editie 06 - map of sweets</title>
   <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="editie-06.css">
 </head>
 <body class="editie-06">
 
+  <!-- Viewport where you can scroll/zoom and drag the map -->
+  <main class="map-viewport" id="mapViewport">
+    
+    <!-- Position: relative map container scaled with percentages -->
+    <div class="map-container" id="mapContainer">
+      <!-- Replace 'world-map.png' with the filename of your pink world map image -->
+      <img src="../beeld/kaart.png" alt="Kaart met favoriete bakkerijtjes" class="world-map-img" draggable="false">
+
+      <!-- ================= RECOMMENDATIONS (Blue Stars) ================= -->
+      <!-- Gent: In Choc -->
+      <button 
+        class="star-pin recommendation" 
+        style="left: 47.2%; top: 32.8%;"
+        data-category="recomendations"
+        data-title="Gent - In Choc"
+        data-desc="Heerlijke artisanale chocolade en zoetigheden in het hartje van Gent."
+        aria-label="Gent - In Choc">
+        <img src="../beeld/star blue.png" alt="Blue star">
+      </button>
+
+      <!-- Gent: Norman Bakery -->
+      <button 
+        class="star-pin recommendation" 
+        style="left: 46.8%; top: 33.6%;"
+        data-category="recomendations"
+        data-title="Gent - Norman Bakery"
+        data-desc="Fijne bakkerij in Gent met vers zuurdesembrood en gebak."
+        aria-label="Gent - Norman Bakery">
+        <img src="../beeld/star blue.png" alt="Blue star">
+      </button>
+
+      <!-- Antwerpen: HE kaffei -->
+      <button 
+        class="star-pin recommendation" 
+        style="left: 47.9%; top: 32.3%;"
+        data-category="recomendations"
+        data-title="Antwerpen - HE kaffei"
+        data-desc="Gezellige koffiebar in Antwerpen voor een goede flat white en iets lekkers."
+        aria-label="Antwerpen - HE kaffei">
+        <img src="../beeld/star blue.png" alt="Blue star">
+      </button>
+
+      <!-- Noorwegen: Koselig Cafe Arendal -->
+      <button 
+        class="star-pin recommendation" 
+        style="left: 49.3%; top: 26.2%;"
+        data-category="recomendations"
+        data-title="Noorwegen - Koselig Cafe Arendal"
+        data-desc="Superknus café in Arendal met huisgemaakte kaneelbroodjes."
+        aria-label="Noorwegen - Koselig Cafe Arendal">
+        <img src="../beeld/star blue.png" alt="Blue star">
+      </button>
+
+      <!-- Extra space for your 3rd Gent spot from your list -->
+      <button 
+        class="star-pin recommendation" 
+        style="left: 47.4%; top: 33.4%;"
+        data-category="recomendations"
+        data-title="Gent - [Naam bakkerij]"
+        data-desc="Voeg hier jouw beschrijving toe."
+        aria-label="Gent - Extra plek">
+        <img src="../beeld/star blue.png" alt="Blue star">
+      </button>
+
+      <!-- ================= WANT TO VISIT (Pink Stars) ================= -->
+      <!-- Milan: Bar Luce -->
+      <button 
+        class="star-pin wishlist" 
+        style="left: 49.4%; top: 36.8%;"
+        data-category="want to visit"
+        data-title="Milan - Bar Luce"
+        data-desc="Designed by the American film director Wes Anderson in 2015, Bar Luce recreates the atmosphere of a typical Milanese cafè."
+        aria-label="Milan - Bar Luce">
+        <img src="../beeld/pinkstar.png" alt="Pink star">
+      </button>
+
+      <!-- Seoul: Swan Cafe -->
+      <button 
+        class="star-pin wishlist" 
+        style="left: 80.3%; top: 41.8%;"
+        data-category="want to visit"
+        data-title="Seoul - Swan Cafe"
+        data-desc="Dromerig café in Seoul"
+        aria-label="Seoul - Swan Cafe">
+        <img src="../beeld/pinkstar.png" alt="Pink star">
+      </button>
+
+      <!-- Tokyo: Retro Cafe -->
+      <button 
+        class="star-pin wishlist" 
+        style="left: 83.4%; top: 42.3%;"
+        data-category="want to visit"
+        data-title="Tokyo - Retro Cafe"
+        data-desc="Klassiek Japans kissaten / retro café in Tokyo."
+        aria-label="Tokyo - Retro Cafe">
+        <img src="../beeld/pinkstar.png" alt="Pink star">
+      </button>
+
+    </div>
+  </main>
+
+  <!-- Fixed Oval Filter Controls (Bottom-Left) -->
+  <div class="map-controls">
+    <button type="button" class="oval-btn" id="btnRecs" data-filter="recommendation">
+      recomendations
+    </button>
+    <button type="button" class="oval-btn" id="btnVisit" data-filter="wishlist">
+      want to visit
+    </button>
+  </div>
+
+  <!-- Pop-up Info Card (Reference 3 style) -->
+  <div class="popup-overlay" id="popupOverlay" hidden>
+    <div class="popup-card" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+      <button type="button" class="popup-close" id="popupClose" aria-label="Sluiten">&times;</button>
+      <p class="popup-category" id="popupCategory">want to visit</p>
+      <h2 class="popup-title" id="popupTitle">Milan - Bar Luce</h2>
+      <p class="popup-desc" id="popupDesc">
+        Designed by the American film director Wes Anderson in 2015, Bar Luce recreates the atmosphere of a typical Milanese cafè.
+      </p>
+    </div>
+  </div>
 
   <footer>
     <a href="../index.html">overzicht</a>
   </footer>
 
+  <script>
+    const viewport = document.getElementById('mapViewport');
+    const container = document.getElementById('mapContainer');
+    const btnRecs = document.getElementById('btnRecs');
+    const btnVisit = document.getElementById('btnVisit');
+    const stars = document.querySelectorAll('.star-pin');
+
+    // Popup elements
+    const popupOverlay = document.getElementById('popupOverlay');
+    const popupClose = document.getElementById('popupClose');
+    const popupCategory = document.getElementById('popupCategory');
+    const popupTitle = document.getElementById('popupTitle');
+    const popupDesc = document.getElementById('popupDesc');
+
+    // --- 1. Zoom & Pan State ---
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+    let hasDragged = false;
+
+    function clampPan() {
+      const mapStyle = getComputedStyle(container);
+      const maxPanX = Math.max(0, (parseFloat(mapStyle.width) * scale - viewport.clientWidth) / 2);
+      const maxPanY = Math.max(0, (parseFloat(mapStyle.height) * scale - viewport.clientHeight) / 2);
+      panX = Math.min(maxPanX, Math.max(-maxPanX, panX));
+      panY = Math.min(maxPanY, Math.max(-maxPanY, panY));
+    }
+
+    function updateTransform() {
+      container.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      // Keep stars from growing giant when zoomed far in
+      stars.forEach(star => {
+        star.style.setProperty('--inv-scale', Math.max(0.45, 1 / Math.sqrt(scale)));
+      });
+    }
+
+    // Scroll wheel to zoom in & out
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.18 : 0.85;
+      scale = Math.min(Math.max(1, scale * zoomFactor), 6);
+      clampPan();
+      updateTransform();
+    }, { passive: false });
+
+    // Click & drag to pan around the zoomed map
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.star-pin')) return;
+      isDragging = true;
+      hasDragged = false;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      hasDragged = true;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      clampPan();
+      updateTransform();
+    });
+
+    window.addEventListener('resize', () => {
+      clampPan();
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    // --- 2. Category Filter Buttons ---
+    let activeFilter = 'all'; // 'all', 'recommendation', or 'wishlist'
+
+    function applyFilter(filter) {
+      activeFilter = (activeFilter === filter) ? 'all' : filter;
+
+      btnRecs.classList.toggle('is-active', activeFilter === 'recommendation');
+      btnVisit.classList.toggle('is-active', activeFilter === 'wishlist');
+
+      stars.forEach(star => {
+        if (activeFilter === 'all' || star.classList.contains(activeFilter)) {
+          star.style.display = 'block';
+        } else {
+          star.style.display = 'none';
+        }
+      });
+    }
+
+    btnRecs.addEventListener('click', () => applyFilter('recommendation'));
+    btnVisit.addEventListener('click', () => applyFilter('wishlist'));
+
+    // --- 3. Pop-up Window on Star Click ---
+    stars.forEach(star => {
+      star.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (hasDragged) return;
+
+        popupCategory.textContent = star.dataset.category;
+        popupTitle.textContent = star.dataset.title;
+        popupDesc.textContent = star.dataset.desc;
+        popupOverlay.hidden = false;
+      });
+    });
+
+    popupClose.addEventListener('click', () => {
+      popupOverlay.hidden = true;
+    });
+
+    popupOverlay.addEventListener('click', (e) => {
+      if (e.target === popupOverlay) {
+        popupOverlay.hidden = true;
+      }
+    });
+  </script>
 
 </body>
 </html>
