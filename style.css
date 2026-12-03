@@ -594,6 +594,15 @@ body.editie-06 {
   height: 100vh;
 }
 
+body.editie-06,
+body.editie-06 * {
+  cursor: auto;
+}
+
+.editie-06 footer a {
+  cursor: pointer;
+}
+
 /* Scrollable & zoomable viewport */
 .editie-06 .map-viewport {
   position: relative;
@@ -667,12 +676,10 @@ body.editie-06 {
   width: 195px;
   height: 52px;
   border-radius: 50%; /* Perfecte ovaal zoals op de schetsen */
-  border: 1.5px solid #8cc8f0;
+  border: 0;
   /* Zachte roze/lila gloed zoals in afbeelding 1 */
   background: radial-gradient(ellipse at center, #ffffff 15%, #fce4f2 75%, #f8d2ea 100%);
   color: #e87ab8;
-  font-family: Georgia, 'Times New Roman', serif;
-  font-style: italic;
   font-size: 15px;
   letter-spacing: 0.3px;
   cursor: pointer;
@@ -680,11 +687,15 @@ body.editie-06 {
   transition: all 0.2s ease;
 }
 
+.editie-06 .oval-btn:focus-visible {
+  outline: 2px solid #8cc8f0;
+  outline-offset: 3px;
+}
+
 .editie-06 .oval-btn:hover,
 .editie-06 .oval-btn.is-active {
   /* Helderblauwe gloed zoals de actieve knop in afbeelding 2 & 3 */
   background: radial-gradient(ellipse at center, #e6f7ff 20%, #7ad0f5 80%, #4db8eb 100%);
-  border-color: #5ab6e6;
   color: #e066ad;
 }
 
