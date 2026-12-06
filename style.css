@@ -88,28 +88,28 @@ body {
 }
 
 .overview .edition-01 {
-  left: 10%;
+  left: 20%;
   top: 42%;
 }
 
 .overview .edition-02 {
-  left: 30%;
-  top: 32%;
+  left: 40%;
+  top: 22%;
 }
 
 .overview .edition-03 {
-  left: 50%;
-  top: 42%;
+  left: 60%;
+  top: 36%;
 }
 
 .overview .edition-04 {
   left: 80%;
-  top: 40%;
+  top: 50%;
 }
 
 .overview .edition-05 {
   left: 20%;
-  top: 65%;
+  top: 75%;
 }
 
 .overview .edition-06 {
@@ -118,8 +118,8 @@ body {
 }
 
 .overview .edition-08 {
-  left: 80%;
-  top: 68%;
+  left: 62%;
+  top: 76%;
 }
 
 
