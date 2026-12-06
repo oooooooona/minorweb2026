@@ -8,7 +8,7 @@ body {
 }
 
 * {
-  cursor: url("beeld/1cakeje-cursor.png") 28 0, auto;
+  cursor: url("") 20 0, auto;
 }
 
 .overview {
@@ -17,7 +17,7 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
-  background-color:#d1f1e4;
+  background-image: url(".png");
   background-repeat: repeat;
 }
 
