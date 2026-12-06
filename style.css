@@ -17,7 +17,7 @@ body {
   min-height: 100vh;
   min-height: 100svh;
   overflow: hidden;
-  background-image: url(".png");
+  background-image: url("");
   background-repeat: repeat;
 }
 
@@ -88,37 +88,37 @@ body {
 }
 
 .overview .edition-01 {
-  left: 20%;
+  left: 10%;
   top: 42%;
 }
 
 .overview .edition-02 {
-  left: 40%;
-  top: 42%;
+  left: 30%;
+  top: 32%;
 }
 
 .overview .edition-03 {
-  left: 60%;
+  left: 50%;
   top: 42%;
 }
 
 .overview .edition-04 {
   left: 80%;
-  top: 42%;
+  top: 40%;
 }
 
 .overview .edition-05 {
-  left: 30%;
-  top: 68%;
+  left: 20%;
+  top: 65%;
 }
 
 .overview .edition-06 {
-  left: 50%;
-  top: 68%;
+  left: 40%;
+  top: 72%;
 }
 
 .overview .edition-08 {
-  left: 70%;
+  left: 80%;
   top: 68%;
 }
 
