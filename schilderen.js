@@ -34,15 +34,11 @@ if (crepe && instructions && ingredients.length > 0) {
 
   ingredients.forEach((ingredient) => {
     ingredient.addEventListener("click", () => {
-      if (mobileLayout.matches) {
-        return;
-      }
-
       selectedEmoji = ingredient.dataset.emoji;
       ingredients.forEach((item) => {
         item.setAttribute("aria-pressed", String(item === ingredient));
       });
-      instructions.textContent = `${ingredient.querySelector("img").alt} sleep over de crêpe om te schilderen.`;
+      instructions.textContent = `${ingredient.querySelector("img").alt} `;
     });
   });
 

@@ -374,7 +374,7 @@ body {
   width: min(52vw, 79svh, 42rem);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #efe2bf;
+  background: url("beeld/pannekoek.png") center / contain no-repeat;
   transform: translate(-50%, -50%);
   touch-action: none;
   cursor: crosshair;
@@ -478,10 +478,6 @@ body {
     flex: none;
     min-height: 100svh;
     overflow: visible;
-  }
-
-  .editie-03 .crepe-circle {
-    display: none;
   }
 
   .editie-03 .painting-instructions {
