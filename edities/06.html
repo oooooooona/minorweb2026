@@ -5,131 +5,274 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>editie 06 - map of sweets</title>
   <link rel="stylesheet" href="../style.css">
-  <link rel="icon" type="image/png" href="https://i.imgur.com/t0KQtem.gif">
+  <style>
+    /* ================= BASIS ================= */
+    body.editie-06 {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #fff7fc;
+      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    }
+
+    /* Scrollbare & zoombare viewport */
+    .editie-06 .map-scroll-area {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: auto;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .editie-06 .map-scroll-area.is-dragging {
+      cursor: grabbing;
+    }
+
+    /* Scroll-ruimte die precies groot genoeg is om binnen de kaart te bewegen */
+    .editie-06 .map-scroll-spacer {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Kaart met position: relative zodat alle sterren met % meeschalen */
+    .editie-06 .map-container {
+      position: relative;
+      width: 92vw;
+      max-width: 1400px;
+      aspect-ratio: 16 / 9;
+      transform-origin: center center;
+      transform: scale(var(--map-scale, 2.6));
+      transition: transform 0.25s ease-out;
+    }
+
+    .editie-06 .map-container.no-transition {
+      transition: none;
+    }
+
+    .editie-06 .world-map-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* ================= STERREN (POSITION ABSOLUTE IN %) ================= */
+    .editie-06 .star-pin {
+      position: absolute;
+      transform: translate(-50%, -50%) scale(var(--star-scale, 0.55));
+      width: 3.2%;
+      min-width: 20px;
+      max-width: 40px;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .editie-06 .star-pin img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Fallback ster indien afbeelding niet gevonden wordt */
+    .editie-06 .star-fallback {
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(
+        50% 0%, 61% 35%, 98% 35%, 68% 57%,
+        79% 91%, 50% 70%, 21% 91%, 32% 57%,
+        2% 35%, 39% 35%
+      );
+    }
+
+    .editie-06 .star-pin.recommendation .star-fallback {
+      background: radial-gradient(circle at 35% 35%, #c7f5ff, #4fc3f7);
+    }
+
+    .editie-06 .star-pin.wishlist .star-fallback {
+      background: radial-gradient(circle at 35% 35%, #ffe3f1, #f48fb1);
+    }
+
+    .editie-06 .star-pin:hover,
+    .editie-06 .star-pin:focus-visible {
+      transform: translate(-50%, -50%) scale(calc(var(--star-scale, 0.55) * 1.25));
+      z-index: 25;
+      outline: none;
+    }
+
+    /* Kleinere hover label (geen pop-up) */
+    .editie-06 .star-label {
+      position: absolute;
+      left: 50%;
+      bottom: 112%;
+      transform: translateX(-50%) scale(var(--label-scale, 0.7)) translateY(3px);
+      transform-origin: bottom center;
+      white-space: nowrap;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background-color: #eaf7fc;
+      border: 1px solid #f462a6;
+      color: #d900ff;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: 10.5px;
+      line-height: 1.25;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+
+    .editie-06 .star-pin:hover .star-label,
+    .editie-06 .star-pin:focus-visible .star-label {
+      opacity: 1;
+      transform: translateX(-50%) scale(var(--label-scale, 0.7)) translateY(0);
+    }
+
+    /* ================= OVALE KNOPPEN LINKSOM ================= */
+    .editie-06 .map-controls {
+      position: fixed;
+      left: 2.5%;
+      bottom: 5.5%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 30;
+    }
+
+    .editie-06 .oval-btn {
+      width: 192px;
+      height: 50px;
+      background: #f8d2ea;
+      color: #585556;
+      font-family: system-ui;
+      font-style: italic;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .editie-06 .oval-btn:hover,
+    .editie-06 .oval-btn.is-active {
+      background: #e6f7ff ;
+      color: #585556;
+    }
+
+    /* ================= FOOTER ================= */
+    .editie-06 footer {
+      position: fixed;
+      right: 2.5%;
+      bottom: 2.5%;
+      z-index: 30;
+    }
+
+    .editie-06 footer a {
+      color: #e87ab8;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    .editie-06 footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
 </head>
 <body class="editie-06">
 
-  <!-- Viewport where you can scroll/zoom and drag the map -->
-  <main class="map-viewport" id="mapViewport">
-    
-    <!-- Position: relative map container scaled with percentages -->
-    <div class="map-container" id="mapContainer">
-      <!-- Replace 'world-map.png' with the filename of your pink world map image -->
-      <img src="../beeld/worldmap.svg" alt="Kaart met favoriete bakkerijtjes" class="world-map-img" draggable="false">
+  <div class="map-scroll-area" id="mapScrollArea">
+    <div class="map-scroll-spacer" id="mapScrollSpacer">
 
-      <!-- ================= RECOMMENDATIONS (Blue Stars) ================= -->
-      <!-- Gent: In Choc -->
-      <button 
-        class="star-pin recommendation" 
-        style="left: 47.2%; top: 32.8%;"
-        data-category="recomendations"
-        data-title="Gent - In Choc"
-        data-desc="Chocolade en zoetigheden in het hartje van Gent."
-        aria-label="Gent - In Choc">
-        <img src="../beeld/star blue.png" alt="Blue star">
-      </button>
+      <!-- Kaart met position: relative -->
+      <div class="map-container" id="mapContainer">
+        <img src="../beeld/blueworldmap.PNG" alt="Wereldkaart illustratie" class="world-map-img" draggable="false">
 
-      <!-- Gent: Norman Bakery -->
-      <button 
-        class="star-pin recommendation" 
-        style="left: 46.8%; top: 33.6%;"
-        data-category="recomendations"
-        data-title="Gent - Norman Bakery"
-        data-desc=""
-        aria-label="Gent - Norman Bakery">
-        <img src="../beeld/star blue.png" alt="Blue star">
-      </button>
+        <!-- ================= RECOMMENDATIONS (Blauwe sterren) ================= -->
+        <button
+          class="star-pin recommendation"
+          style="left: 51%; top: 20%;"
+          data-label="Gent - In Choc"
+          aria-label="Gent - In Choc">
+          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="star-fallback" style="display:none;"></span>
+        </button>
 
-      <!-- Antwerpen: HE kaffei -->
-      <button 
-        class="star-pin recommendation" 
-        style="left: 47.9%; top: 32.3%;"
-        data-category="recomendations"
-        data-title="Antwerpen - HE kaffei"
-        data-desc="Gezellige koffiebar in Antwerpen, met kunst en koffie"
-        aria-label="Antwerpen - HE kaffei">
-        <img src="../beeld/star blue.png" alt="Blue star">
-      </button>
+        <button
+          class="star-pin recommendation"
+          style="left: 50%; top: 20%;"
+          data-label="Gent - Norman Bakery"
+          aria-label="Gent - Norman Bakery">
+          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="star-fallback" style="display:none;"></span>
+        </button>
 
-      <!-- Noorwegen: Koselig Cafe Arendal -->
-      <button 
-        class="star-pin recommendation" 
-        style="left: 49.3%; top: 26.2%;"
-        data-category="recomendations"
-        data-title="Noorwegen - Koselig Cafe Arendal"
-        data-desc="Superknus café in Arendal met lekkere cheesecake."
-        aria-label="Noorwegen - Koselig Cafe Arendal">
-        <img src="../beeld/star blue.png" alt="Blue star">
-      </button>
+        <button
+          class="star-pin recommendation"
+          style="left: 50.5%; top: 20%;"
+          data-label="Antwerpen - HE kaffei"
+          aria-label="Antwerpen - HE kaffei">
+          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="star-fallback" style="display:none;"></span>
+        </button>
 
-      <!-- Extra space for your 3rd Gent spot from your list -->
-      <button 
-        class="star-pin recommendation" 
-        style="left: 47.4%; top: 33.4%;"
-        data-category="recomendations"
-        data-title="Gent - [Naam bakkerij]"
-        data-desc="Voeg hier jouw beschrijving toe."
-        aria-label="Gent - Extra plek">
-        <img src="../beeld/star blue.png" alt="Blue star">
-      </button>
+        <button
+          class="star-pin recommendation"
+          style="left: 52%; top: 14%;"
+          data-label="Noorwegen - Koselig Cafe Arendal"
+          aria-label="Noorwegen - Koselig Cafe Arendal">
+          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="star-fallback" style="display:none;"></span>
+        </button>
 
-      <!-- ================= WANT TO VISIT (Pink Stars) ================= -->
-      <!-- Milan: Bar Luce -->
-      <button 
-        class="star-pin wishlist" 
-        style="left: 49.4%; top: 36.8%;"
-        data-category="want to visit"
-        data-title="Milan - Bar Luce"
-        data-desc="Designed by the American film director Wes Anderson in 2015, Bar Luce recreates the atmosphere of a typical Milanese cafè."
-        aria-label="Milan - Bar Luce">
-        <img src="../beeld/pinkstar.png" alt="Pink star">
-      </button>
+        <!-- ================= WANT TO VISIT (Roze sterren) ================= -->
+        <button
+          class="star-pin wishlist"
+          style="left: 52%; top: 22%;"
+          data-label="Milan - Bar Luce"
+          aria-label="Milan - Bar Luce">
+          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="star-fallback" style="display:none;"></span>
+        </button>
 
-      <!-- Seoul: Swan Cafe -->
-      <button 
-        class="star-pin wishlist" 
-        style="left: 80.3%; top: 41.8%;"
-        data-category="want to visit"
-        data-title="Seoul - Swan Cafe"
-        data-desc="Dromerig café in Seoul"
-        aria-label="Seoul - Swan Cafe">
-        <img src="../beeld/pinkstar.png" alt="Pink star">
-      </button>
+        <button
+          class="star-pin wishlist"
+          style="left: 81.2%; top: 27%;"
+          data-label="Seoul - Swan Cafe"
+          aria-label="Seoul - Swan Cafe">
+          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="star-fallback" style="display:none;"></span>
+        </button>
 
-      <!-- Tokyo: Retro Cafe -->
-      <button 
-        class="star-pin wishlist" 
-        style="left: 83.4%; top: 42.3%;"
-        data-category="want to visit"
-        data-title="Tokyo - Retro Cafe"
-        data-desc="Klassiek Japans kissaten / retro café in Tokyo."
-        aria-label="Tokyo - Retro Cafe">
-        <img src="../beeld/pinkstar.png" alt="Pink star">
-      </button>
+        <button
+          class="star-pin wishlist"
+          style="left: 83%; top: 28%;"
+          data-label="Tokyo - Retro Cafe"
+          aria-label="Tokyo - Retro Cafe">
+          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+          <span class="star-fallback" style="display:none;"></span>
+        </button>
 
+      </div>
     </div>
-  </main>
-
-  <!-- Fixed Oval Filter Controls (Bottom-Left) -->
-  <div class="map-controls">
-    <button type="button" class="oval-btn" id="btnRecs" data-filter="recommendation">
-      recommendations
-    </button>
-    <button type="button" class="oval-btn" id="btnVisit" data-filter="wishlist">
-      want to visit
-    </button>
   </div>
 
-  <!-- Pop-up Info Card (Reference 3 style) -->
-  <div class="popup-overlay" id="popupOverlay" hidden>
-    <div class="popup-card" role="dialog" aria-modal="true" aria-labelledby="popupTitle">
-      <button type="button" class="popup-close" id="popupClose" aria-label="Sluiten">&times;</button>
-      <p class="popup-category" id="popupCategory">want to visit</p>
-      <h2 class="popup-title" id="popupTitle">Milan - Bar Luce</h2>
-      <p class="popup-desc" id="popupDesc">
-        Designed by the American film director Wes Anderson in 2015, Bar Luce recreates the atmosphere of a typical Milanese cafè.
-      </p>
-    </div>
+  <!-- Knoppen linksonder -->
+  <div class="map-controls">
+    <button type="button" class="oval-btn" id="btnRecs">recommendations</button>
+    <button type="button" class="oval-btn" id="btnVisit">want to visit</button>
   </div>
 
   <footer>
@@ -137,126 +280,143 @@
   </footer>
 
   <script>
-    const viewport = document.getElementById('mapViewport');
+    const scrollArea = document.getElementById('mapScrollArea');
+    const spacer = document.getElementById('mapScrollSpacer');
     const container = document.getElementById('mapContainer');
     const btnRecs = document.getElementById('btnRecs');
     const btnVisit = document.getElementById('btnVisit');
+    const btnZoomOut = document.getElementById('btnZoomOut');
     const stars = document.querySelectorAll('.star-pin');
 
-    // Popup elements
-    const popupOverlay = document.getElementById('popupOverlay');
-    const popupClose = document.getElementById('popupClose');
-    const popupCategory = document.getElementById('popupCategory');
-    const popupTitle = document.getElementById('popupTitle');
-    const popupDesc = document.getElementById('popupDesc');
+    // Hover-labels toevoegen vanuit data-label (geen pop-ups)
+    stars.forEach(star => {
+      const labelText = star.dataset.label;
+      if (labelText && !star.querySelector('.star-label')) {
+        const span = document.createElement('span');
+        span.className = 'star-label';
+        span.textContent = labelText;
+        star.appendChild(span);
+      }
+    });
 
-    // --- 1. Zoom & Pan State ---
-    let scale = 1;
-    let panX = 0;
-    let panY = 0;
+    const MIN_SCALE = 1;
+    const MAX_SCALE = 4.5;
+
+    // Start ingezoomd op Europa (EU) met scale()
+    let currentScale = 2.6;
+
+    function updateScrollBounds() {
+      const baseWidth = container.offsetWidth;
+      const baseHeight = container.offsetHeight;
+      const scaledWidth = baseWidth * currentScale;
+      const scaledHeight = baseHeight * currentScale;
+
+      spacer.style.width = `${Math.max(scrollArea.clientWidth, scaledWidth)}px`;
+      spacer.style.height = `${Math.max(scrollArea.clientHeight, scaledHeight)}px`;
+    }
+
+    function updateScale(instant = false) {
+      currentScale = Math.min(Math.max(MIN_SCALE, currentScale), MAX_SCALE);
+      container.classList.toggle('no-transition', instant);
+      container.style.setProperty('--map-scale', currentScale);
+
+      const starScale = Math.max(0.32, 1.3 / currentScale);
+      const labelScale = Math.max(0.45, Math.min(0.8, 1.6 / currentScale));
+
+      stars.forEach(star => {
+        star.style.setProperty('--star-scale', starScale);
+        star.style.setProperty('--label-scale', labelScale);
+      });
+
+      updateScrollBounds();
+    }
+
+    function centerOnEurope() {
+      updateScrollBounds();
+      scrollArea.scrollLeft = (scrollArea.scrollWidth - scrollArea.clientWidth) * 0.5;
+      scrollArea.scrollTop = (scrollArea.scrollHeight - scrollArea.clientHeight) * 0.34;
+    }
+
+    // Zoomen met Cmd/Ctrl + scroll (nooit verder uitzoomen dan MIN_SCALE = 1)
+    scrollArea.addEventListener('wheel', (e) => {
+      if (e.metaKey || e.ctrlKey) {
+        e.preventDefault();
+        const factor = Math.exp(-e.deltaY * 0.0025);
+        const nextScale = Math.min(Math.max(MIN_SCALE, currentScale * factor), MAX_SCALE);
+        if (nextScale === currentScale) return;
+
+        const ratioX = (scrollArea.scrollLeft + scrollArea.clientWidth / 2) / Math.max(1, scrollArea.scrollWidth);
+        const ratioY = (scrollArea.scrollTop + scrollArea.clientHeight / 2) / Math.max(1, scrollArea.scrollHeight);
+
+        currentScale = nextScale;
+        updateScale(true);
+
+        scrollArea.scrollLeft = ratioX * scrollArea.scrollWidth - scrollArea.clientWidth / 2;
+        scrollArea.scrollTop = ratioY * scrollArea.scrollHeight - scrollArea.clientHeight / 2;
+      }
+    }, { passive: false });
+
+    // Klikken en slepen om binnen de kaart te scrollen
     let isDragging = false;
     let startX = 0;
     let startY = 0;
-    let hasDragged = false;
+    let startScrollLeft = 0;
+    let startScrollTop = 0;
 
-    function clampPan() {
-      const mapStyle = getComputedStyle(container);
-      const maxPanX = Math.max(0, (parseFloat(mapStyle.width) * scale - viewport.clientWidth) / 2);
-      const maxPanY = Math.max(0, (parseFloat(mapStyle.height) * scale - viewport.clientHeight) / 2);
-      panX = Math.min(maxPanX, Math.max(-maxPanX, panX));
-      panY = Math.min(maxPanY, Math.max(-maxPanY, panY));
-    }
-
-    function updateTransform() {
-      container.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
-      // Keep stars from growing giant when zoomed far in
-      stars.forEach(star => {
-        star.style.setProperty('--inv-scale', Math.max(0.45, 1 / Math.sqrt(scale)));
-      });
-    }
-
-    // Scroll wheel to zoom in & out
-    viewport.addEventListener('wheel', (e) => {
-      e.preventDefault();
-      const zoomFactor = e.deltaY < 0 ? 1.18 : 0.85;
-      scale = Math.min(Math.max(1, scale * zoomFactor), 6);
-      clampPan();
-      updateTransform();
-    }, { passive: false });
-
-    // Click & drag to pan around the zoomed map
-    viewport.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.star-pin')) return;
+    scrollArea.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.star-pin') || e.target.closest('button')) return;
       isDragging = true;
-      hasDragged = false;
-      startX = e.clientX - panX;
-      startY = e.clientY - panY;
-      viewport.style.cursor = 'grabbing';
+      scrollArea.classList.add('is-dragging');
+      startX = e.clientX;
+      startY = e.clientY;
+      startScrollLeft = scrollArea.scrollLeft;
+      startScrollTop = scrollArea.scrollTop;
     });
 
     window.addEventListener('mousemove', (e) => {
       if (!isDragging) return;
-      hasDragged = true;
-      panX = e.clientX - startX;
-      panY = e.clientY - startY;
-      clampPan();
-      updateTransform();
-    });
-
-    window.addEventListener('resize', () => {
-      clampPan();
-      updateTransform();
+      scrollArea.scrollLeft = startScrollLeft - (e.clientX - startX);
+      scrollArea.scrollTop = startScrollTop - (e.clientY - startY);
     });
 
     window.addEventListener('mouseup', () => {
+      if (!isDragging) return;
       isDragging = false;
-      viewport.style.cursor = 'grab';
+      scrollArea.classList.remove('is-dragging');
     });
 
-    // --- 2. Category Filter Buttons ---
-    let activeFilter = 'all'; // 'all', 'recommendation', or 'wishlist'
+    // "zoom out" knop schaalt exact terug naar de volledige kaart (scale = 1)
+    btnZoomOut.addEventListener('click', () => {
+      currentScale = MIN_SCALE;
+      updateScale(false);
+      scrollArea.scrollLeft = (scrollArea.scrollWidth - scrollArea.clientWidth) / 2;
+      scrollArea.scrollTop = (scrollArea.scrollHeight - scrollArea.clientHeight) / 2;
+    });
 
-    function applyFilter(filter) {
-      activeFilter = (activeFilter === filter) ? 'all' : filter;
+    // Filterknoppen
+    let activeFilter = 'all';
 
+    function toggleFilter(type) {
+      activeFilter = activeFilter === type ? 'all' : type;
       btnRecs.classList.toggle('is-active', activeFilter === 'recommendation');
       btnVisit.classList.toggle('is-active', activeFilter === 'wishlist');
 
       stars.forEach(star => {
-        if (activeFilter === 'all' || star.classList.contains(activeFilter)) {
-          star.style.display = 'block';
-        } else {
-          star.style.display = 'none';
-        }
+        const show = activeFilter === 'all' || star.classList.contains(activeFilter);
+        star.style.display = show ? 'flex' : 'none';
       });
     }
 
-    btnRecs.addEventListener('click', () => applyFilter('recommendation'));
-    btnVisit.addEventListener('click', () => applyFilter('wishlist'));
+    btnRecs.addEventListener('click', () => toggleFilter('recommendation'));
+    btnVisit.addEventListener('click', () => toggleFilter('wishlist'));
 
-    // --- 3. Pop-up Window on Star Click ---
-    stars.forEach(star => {
-      star.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (hasDragged) return;
+    window.addEventListener('resize', updateScrollBounds);
 
-        popupCategory.textContent = star.dataset.category;
-        popupTitle.textContent = star.dataset.title;
-        popupDesc.textContent = star.dataset.desc;
-        popupOverlay.hidden = false;
-      });
-    });
-
-    popupClose.addEventListener('click', () => {
-      popupOverlay.hidden = true;
-    });
-
-    popupOverlay.addEventListener('click', (e) => {
-      if (e.target === popupOverlay) {
-        popupOverlay.hidden = true;
-      }
-    });
+    // Initiale zoom op EU en centreren
+    updateScale(true);
+    centerOnEurope();
   </script>
 
 </body>
 </html>
+```[cite: 8]

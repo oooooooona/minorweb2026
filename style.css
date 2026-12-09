@@ -766,4 +766,63 @@ body.editie-06 * {
   max-width: 220px;
 }
 
+/* Remove default transition during active drag so trackpad/mouse feels snappy */
+.editie-06 .map-container {
+  position: relative;
+  width: 94vw;
+  max-width: 1500px;
+  aspect-ratio: 16 / 9;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.editie-06 .star-pin {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(var(--star-scale, 1));
+  width: 2.2%;
+  min-width: 18px;
+  max-width: 34px;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  z-index: 5;
+}
+
+.editie-06 .star-pin:hover,
+.editie-06 .star-pin:focus-visible {
+  transform: translate(-50%, -50%) scale(calc(var(--star-scale, 1) * 1.2));
+  z-index: 25;
+  outline: none;
+}
+
+/* Hover label pill */
+.editie-06 .star-label {
+  position: absolute;
+  left: 50%;
+  bottom: 115%;
+  transform: translateX(-50%) scale(var(--label-scale, 1)) translateY(4px);
+  transform-origin: bottom center;
+  white-space: nowrap;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: #eaf7fc;
+  border: 1.5px solid #f462a6;
+  color: #222222;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  font-size: 13px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.editie-06 .star-pin:hover .star-label,
+.editie-06 .star-pin:focus-visible .star-label {
+  opacity: 1;
+  transform: translateX(-50%) scale(var(--label-scale, 1)) translateY(0);
+}
+
 
