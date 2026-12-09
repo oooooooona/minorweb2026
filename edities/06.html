@@ -14,7 +14,6 @@
       height: 100vh;
       overflow: hidden;
       background-color: #fff7fc;
-      font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
     }
 
     /* Scrollbare & zoombare viewport */
@@ -25,20 +24,20 @@
       overflow: auto;
       cursor: grab;
       user-select: none;
+      -webkit-overflow-scrolling: touch;
     }
 
     .editie-06 .map-scroll-area.is-dragging {
       cursor: grabbing;
     }
 
-    /* Scroll-ruimte die precies groot genoeg is om binnen de kaart te bewegen */
+    /* Scroll-ruimte die exact meegroeit met de ingezoomde kaart */
     .editie-06 .map-scroll-spacer {
       position: relative;
-      width: 100vw;
-      height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
     }
 
     /* Kaart met position: relative zodat alle sterren met % meeschalen */
@@ -47,13 +46,10 @@
       width: 92vw;
       max-width: 1400px;
       aspect-ratio: 16 / 9;
+      flex-shrink: 0;
       transform-origin: center center;
       transform: scale(var(--map-scale, 2.6));
-      transition: transform 0.25s ease-out;
-    }
-
-    .editie-06 .map-container.no-transition {
-      transition: none;
+      will-change: transform;
     }
 
     .editie-06 .world-map-img {
@@ -127,7 +123,7 @@
       border-radius: 999px;
       background-color: #eaf7fc;
       border: 1px solid #f462a6;
-      color: #d900ff;
+      color: #4f4d50;
       font-family: Georgia, 'Times New Roman', serif;
       font-style: italic;
       font-size: 10.5px;
@@ -157,9 +153,10 @@
     .editie-06 .oval-btn {
       width: 192px;
       height: 50px;
+      border-radius: 50%;
       background: #f8d2ea;
       color: #585556;
-      font-family: system-ui;
+      font-family: system-ui, sans-serif;
       font-style: italic;
       font-size: 15px;
       cursor: pointer;
@@ -168,7 +165,7 @@
 
     .editie-06 .oval-btn:hover,
     .editie-06 .oval-btn.is-active {
-      background: #e6f7ff ;
+      background: #e6f7ff;
       color: #585556;
     }
 
@@ -200,7 +197,7 @@
       <div class="map-container" id="mapContainer">
         <img src="../beeld/blueworldmap.PNG" alt="Wereldkaart illustratie" class="world-map-img" draggable="false">
 
-        <!-- ================= RECOMMENDATIONS (Blauwe sterren) ================= -->
+        <!-- ================= RECOMMENDATIONS ================= -->
         <button
           class="star-pin recommendation"
           style="left: 51%; top: 20%;"
@@ -237,7 +234,7 @@
           <span class="star-fallback" style="display:none;"></span>
         </button>
 
-        <!-- ================= WANT TO VISIT (Roze sterren) ================= -->
+        <!-- ================= WANT TO VISIT ================= -->
         <button
           class="star-pin wishlist"
           style="left: 52%; top: 22%;"
@@ -285,10 +282,9 @@
     const container = document.getElementById('mapContainer');
     const btnRecs = document.getElementById('btnRecs');
     const btnVisit = document.getElementById('btnVisit');
-    const btnZoomOut = document.getElementById('btnZoomOut');
     const stars = document.querySelectorAll('.star-pin');
 
-    // Hover-labels toevoegen vanuit data-label (geen pop-ups)
+    // Hover-labels toevoegen vanuit data-label
     stars.forEach(star => {
       const labelText = star.dataset.label;
       if (labelText && !star.querySelector('.star-label')) {
@@ -315,9 +311,8 @@
       spacer.style.height = `${Math.max(scrollArea.clientHeight, scaledHeight)}px`;
     }
 
-    function updateScale(instant = false) {
+    function updateScale() {
       currentScale = Math.min(Math.max(MIN_SCALE, currentScale), MAX_SCALE);
-      container.classList.toggle('no-transition', instant);
       container.style.setProperty('--map-scale', currentScale);
 
       const starScale = Math.max(0.32, 1.3 / currentScale);
@@ -333,15 +328,15 @@
 
     function centerOnEurope() {
       updateScrollBounds();
-      scrollArea.scrollLeft = (scrollArea.scrollWidth - scrollArea.clientWidth) * 0.5;
-      scrollArea.scrollTop = (scrollArea.scrollHeight - scrollArea.clientHeight) * 0.34;
+      scrollArea.scrollLeft = (scrollArea.scrollWidth - scrollArea.clientWidth) * 0.52;
+      scrollArea.scrollTop = (scrollArea.scrollHeight - scrollArea.clientHeight) * 0.18;
     }
 
-    // Zoomen met Cmd/Ctrl + scroll (nooit verder uitzoomen dan MIN_SCALE = 1)
+    // Zoomen met trackpad pinch (ctrlKey/metaKey) zonder verder dan scale=1 uit te zoomen
     scrollArea.addEventListener('wheel', (e) => {
       if (e.metaKey || e.ctrlKey) {
         e.preventDefault();
-        const factor = Math.exp(-e.deltaY * 0.0025);
+        const factor = Math.exp(-e.deltaY * 0.008);
         const nextScale = Math.min(Math.max(MIN_SCALE, currentScale * factor), MAX_SCALE);
         if (nextScale === currentScale) return;
 
@@ -349,7 +344,7 @@
         const ratioY = (scrollArea.scrollTop + scrollArea.clientHeight / 2) / Math.max(1, scrollArea.scrollHeight);
 
         currentScale = nextScale;
-        updateScale(true);
+        updateScale();
 
         scrollArea.scrollLeft = ratioX * scrollArea.scrollWidth - scrollArea.clientWidth / 2;
         scrollArea.scrollTop = ratioY * scrollArea.scrollHeight - scrollArea.clientHeight / 2;
@@ -385,14 +380,6 @@
       scrollArea.classList.remove('is-dragging');
     });
 
-    // "zoom out" knop schaalt exact terug naar de volledige kaart (scale = 1)
-    btnZoomOut.addEventListener('click', () => {
-      currentScale = MIN_SCALE;
-      updateScale(false);
-      scrollArea.scrollLeft = (scrollArea.scrollWidth - scrollArea.clientWidth) / 2;
-      scrollArea.scrollTop = (scrollArea.scrollHeight - scrollArea.clientHeight) / 2;
-    });
-
     // Filterknoppen
     let activeFilter = 'all';
 
@@ -413,10 +400,9 @@
     window.addEventListener('resize', updateScrollBounds);
 
     // Initiale zoom op EU en centreren
-    updateScale(true);
+    updateScale();
     centerOnEurope();
   </script>
 
 </body>
 </html>
-```[cite: 8]
