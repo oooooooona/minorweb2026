@@ -65,6 +65,18 @@ body {
   display: block;
   width: 100%;
   height: auto;
+  transition: transform 220ms ease;
+}
+
+.overview .txt a:hover img,
+.overview .txt a:focus-visible img {
+  transform: rotate(5deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview .txt img {
+    transition: none;
+  }
 }
 
 .overview .txt span {
