@@ -33,10 +33,6 @@
       color:#7A28CB; white-space:nowrap; transition:opacity .12s; }
     .tip.show { opacity:1; }
 
-    .map-controls { position:fixed; left:2.5%; bottom:5.5%; display:flex; flex-direction:column; gap:12px; z-index:30; }
-    .oval-btn { width:192px; height:50px; border:none; border-radius:50%; background:var(--soft); color:var(--ink);
-      font:italic 15px system-ui,sans-serif; cursor:pointer; transition:.2s; }
-    .oval-btn:hover, .oval-btn.is-active { background:#e6f7ff; }
     .zoom { position:fixed; right:2.5%; top:50%; transform:translateY(-50%); z-index:30; display:flex; flex-direction:column; gap:8px; }
     .zoom button { width:40px; height:40px; border-radius:50%; border:none; background:var(--soft); color:var(--ink); font:20px system-ui; cursor:pointer; }
     .zoom button:hover { background:#e6f7ff; }
@@ -61,9 +57,7 @@
       #panel { top:auto; left:0; right:0; width:auto; max-height:46vh; border-left:none; border-top:2px solid var(--soft); border-radius:22px 22px 0 0;
         padding-bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateY(105%); }
       #panel.open { transform:none; }
-      .oval-btn { width:150px; height:42px; font-size:13px; }
-      .map-controls { left:12px; bottom:calc(16px + env(safe-area-inset-bottom)); gap:8px; }
-      body.sheet .map-controls, body.sheet .zoom { display:none; }
+      body.sheet .zoom { display:none; }
       .zoom { right:10px; }
     }
     footer { position:fixed; right:2.5%; bottom:2.5%; z-index:30; }
@@ -83,10 +77,6 @@
   <div class="tip" id="tip"></div>
   <div id="msg">de kaart kon niet laden: open deze pagina via Live Server of GitHub Pages (niet via dubbelklikken)</div>
 
-  <div class="map-controls">
-    <button type="button" class="oval-btn" id="btnRecs">recommendations</button>
-    <button type="button" class="oval-btn" id="btnVisit">want to visit</button>
-  </div>
   <div class="zoom">
     <button id="zin" aria-label="zoom in">+</button>
     <button id="zout" aria-label="zoom out">−</button>
@@ -276,16 +266,6 @@ svg.addEventListener('wheel', e => {
 $('zin').onclick  = () => zoomAt(1.6, vw/2, vh/2);
 $('zout').onclick = () => zoomAt(1/1.6, vw/2, vh/2);
 $('zreset').onclick = () => { closePanel(); flyTo(W/2, H/2, kMin, vw/2, vh/2); };
-let filter = 'all';
-function toggle(type) {
-  filter = filter === type ? 'all' : type;
-  $('btnRecs').classList.toggle('is-active', filter === 'rec');
-  $('btnVisit').classList.toggle('is-active', filter === 'wish');
-  CAFES.forEach(c => c.el.classList.toggle('hidden', filter !== 'all' && c.type !== filter));
-  if (selected && selected.el.classList.contains('hidden')) closePanel();
-}
-$('btnRecs').onclick = () => toggle('rec'); $('btnVisit').onclick = () => toggle('wish');
-
 /* ---------- start: Europa ---------- */
 addEventListener('resize', resize);
 resize();
