@@ -8,6 +8,12 @@
   <link rel="icon" type="image/gif" href="../favicon.gif?v=2">
   <style>
     :root { --land:#a1d3e4; --bg:#fff7fc; --pink:#f462a6; --soft:#f8d2ea; --ink:#585556; }
+    body.editie-06,
+    body.editie-06 * {
+      font-family: system-ui, sans-serif !important;
+      font-style: normal !important;
+      font-weight: 400 !important;
+    }
     body.editie-06 { margin:0; height:100vh; height:100dvh; overflow:hidden; background:var(--bg); }
     #map { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; display:block; }
     #map.drag { cursor:grabbing; }
@@ -69,7 +75,6 @@
 </head>
 <body class="editie-06">
 
-  <div class="brand">map of sweets</div>
   <svg id="map" aria-label="Wereldkaart met favoriete cafés">
     <g id="world">
       <g id="land"></g>
@@ -116,6 +121,7 @@ const CAFES = [
   { name:'HE Kaffei',          city:'Antwerpen', country:'België',  type:'rec',  lat:51.2194, lon:4.4025,  note:'', insta:'', maps:'' },
   { name:'Koselig Cafe',       city:'Arendal',   country:'Noorwegen', type:'rec', lat:58.4615, lon:8.7725, note:'', insta:'', maps:'https://www.google.com/maps/place/Koselig+Café/@58.4616062,8.761979,17z/data=!3m1!4b1!4m6!3m5!1s0x46479500419bb53d:0x77f8a4d25fed6a30!8m2!3d58.4616034!4d8.7645539!16s%2Fg%2F11zhpgc2cq?entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D' },
   { name:'Swan Cafe',          city:'Seoul',     country:'Zuid-Korea', type:'wish', lat:37.5665, lon:126.978, note:'', insta:'https://www.instagram.com/coffee_swan/', maps:'https://www.google.com/maps/place/coffee_swan/data=!4m10!1m5!3m4!1s0x357c9f00415934bf:0xa7eecdb1210703b1!2scoffee_swan!16s%2Fg%2F11zcntvfv8!20s8Q98GVCG%2BR69!3m3!1s0x357c9f00415934bf:0xa7eecdb1210703b1!16s%2Fg%2F11zcntvfv8!20s8Q98GVCG%2BR69?entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D' },
+  { name:'FFS coffee',          city:'Seoul',     country:'Zuid-Korea', type:'wish', lat:37.5665, lon:126.978, note:'', insta:'https://www.instagram.com/ffs.coffee/', maps:'https://www.google.com/maps/place/ffs/data=!4m10!1m5!3m4!1s0x3565e5004d2c050d:0x6df458cfed9cf3d0!2sffs!16s%2Fg%2F11lnt0llrq!20s8Q7CVH52%2BMFH!3m3!1s0x3565e5004d2c050d:0x6df458cfed9cf3d0!16s%2Fg%2F11lnt0llrq!20s8Q7CVH52%2BMFH?entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D' },
   { name:'Retro Cafe',         city:'Tokyo',     country:'Japan',   type:'wish', lat:35.6762, lon:139.6503, note:'', insta:'https://www.instagram.com/hiromi_sepia?igsh=NW1rZXp2ZDNzdXdt&utm_source=qr', maps:'https://www.google.com/maps/place/Showa+Retro+Cafe+Sepia/@35.7579437,139.8731966,17z/data=!3m1!4b1!4m6!3m5!1s0x601885a2afc008b9:0xc099c1ded08fcafd!8m2!3d35.7579394!4d139.8757715!16s%2Fg%2F12qfm3h2t?entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D' },
   { name:'Bar Luce',           city:'Milaan',    country:'Italië',  type:'wish', lat:45.4453, lon:9.2010, note:'', insta:'', maps:'https://www.google.com/maps/place/Bar+Luce/@45.4440443,9.2027172,17z/data=!3m1!4b1!4m6!3m5!1s0x4786c43c65b4d10f:0x3890bf85ad36c9fd!8m2!3d45.4440406!4d9.2052921!16s%2Fg%2F11bccgl5vr?entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D' },
   { name:'In Choc',            city:'Gent',      country:'België',  type:'wish', lat:51.0543, lon:3.7174,  note:'', insta:'', maps:'' }
