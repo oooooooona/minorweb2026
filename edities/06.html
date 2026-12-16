@@ -184,7 +184,7 @@ function clamp() {
 function render() {
   clamp();
   world.setAttribute('transform', `translate(${tx} ${ty}) scale(${k})`);
-  const s = 1.25 / k;                       // sterren blijven even groot op je scherm
+  const s = 1.25 / (k < 1 ? Math.pow(k, 0.4) : k); // sterren krimpen sterker bij uitzoomen
   CAFES.forEach(c => c.el.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${s}) translate(${c.off} 0)`));
   tip.classList.remove('show');
 }
