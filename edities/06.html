@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="icon" type="image/gif" href="../favicon.gif?v=2">
   <style>
-    :root { --land:#a1d3e4; --bg:#fff7fc; --pink:#f462a6; --soft:#f8d2ea; --ink:#585556; }
+    :root { --land:#d1f1e4; --bg:#fff7fc; --pink:#FC60A8; --soft:#f6cbc7; --ink:#7A28CB; }
     body.editie-06,
     body.editie-06 * {
       font-family: system-ui, sans-serif !important;
@@ -30,10 +30,9 @@
 
     .tip { position:fixed; z-index:20; pointer-events:none; opacity:0; transform:translate(-50%,-135%);
       padding:2px 9px; border-radius:99px; background:#eaf7fc; border:1px solid var(--pink);
-      color:#4f4d50; font:italic 12px Georgia,serif; white-space:nowrap; transition:opacity .12s; }
+      color:#7A28CB; white-space:nowrap; transition:opacity .12s; }
     .tip.show { opacity:1; }
 
-    .brand { position:fixed; top:16px; left:20px; z-index:10; font:italic 22px Georgia,serif; color:var(--pink); pointer-events:none; }
     .map-controls { position:fixed; left:2.5%; bottom:5.5%; display:flex; flex-direction:column; gap:12px; z-index:30; }
     .oval-btn { width:192px; height:50px; border:none; border-radius:50%; background:var(--soft); color:var(--ink);
       font:italic 15px system-ui,sans-serif; cursor:pointer; transition:.2s; }
@@ -68,9 +67,9 @@
       .zoom { right:10px; }
     }
     footer { position:fixed; right:2.5%; bottom:2.5%; z-index:30; }
-    footer a { color:#e87ab8; text-decoration:none; font:14px system-ui,sans-serif; }
+    footer a { color:#e87ab8; text-decoration:none; }
     footer a:hover { text-decoration:underline; }
-    #msg { position:fixed; inset:0; display:none; place-items:center; text-align:center; padding:30px; font:italic 18px Georgia,serif; color:var(--pink); }
+    #msg { position:fixed; inset:0; display:none; place-items:center; text-align:center; padding:30px; background:var(--bg); color:var(--pink); }
   </style>
 </head>
 <body class="editie-06">
