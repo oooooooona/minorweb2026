@@ -31,9 +31,120 @@
       <img src="../beeld/NUTELLA.png" alt="">
     </button>
   </main>
+  <section class="mobile-quiz" aria-label="Pannenkoekquiz">
+    <header class="mobile-quiz-heading">
+      <p class="mobile-quiz-title">pannenkoek quiz</p>
+      <p class="mobile-quiz-prompt" id="quiz-prompt">kies een topping</p>
+    </header>
+    <div class="mobile-quiz-options" id="quiz-options" role="group" aria-label="Kies een topping"></div>
+    <button class="mobile-quiz-next" id="quiz-next" type="button" aria-label="Volgende vraag" disabled>
+      <span aria-hidden="true">➜</span>
+    </button>
+    <section class="mobile-quiz-result" id="quiz-result" aria-live="polite" hidden>
+      <div class="mobile-quiz-result-card">
+        <p class="mobile-quiz-result-toppings" id="quiz-result-toppings"></p>
+        <h2 id="quiz-result-title"></h2>
+        <img class="mobile-quiz-art" alt="">
+      </div>
+      <button class="mobile-quiz-restart" id="quiz-restart" type="button">opnieuw proberen</button>
+    </section>
+  </section>
   <footer>
     <a href="../index.html">overzicht</a>
   </footer>
   <script src="../schilderen.js" defer></script>
+  <script>
+    const quizQuestions = [
+      [
+        { name: "Boter", image: "../beeld/BOTER.png" },
+        { name: "Bosbessen", image: "../beeld/BLUEB.png" },
+      ],
+      [
+        { name: "Poedersuiker", image: "../beeld/PS.png" },
+        { name: "Bruine suiker", image: "../beeld/BS.png" },
+      ],
+      [
+        { name: "Aardbeienconfituur", image: "../beeld/SBJ.png" },
+        { name: "Nutella", image: "../beeld/NUTELLA.png" },
+      ],
+    ];
+    const quizAnswers = Array(quizQuestions.length).fill(null);
+    const quizPrompt = document.querySelector("#quiz-prompt");
+    const quizOptions = document.querySelector("#quiz-options");
+    const quizNext = document.querySelector("#quiz-next");
+    const quizResult = document.querySelector("#quiz-result");
+    let quizStep = 0;
+
+    function renderQuizStep() {
+      quizPrompt.textContent = "kies een topping";
+      quizOptions.hidden = false;
+      quizNext.hidden = false;
+      quizResult.hidden = true;
+      quizNext.disabled = !quizAnswers[quizStep];
+      quizNext.setAttribute(
+        "aria-label",
+        quizStep === quizQuestions.length - 1 ? "Toon resultaat" : "Volgende vraag",
+      );
+      quizOptions.replaceChildren();
+
+      quizQuestions[quizStep].forEach((option) => {
+        const button = document.createElement("button");
+        button.className = "mobile-quiz-option";
+        button.type = "button";
+        button.dataset.option = option.name;
+        button.setAttribute("aria-label", option.name);
+        button.setAttribute("aria-pressed", String(quizAnswers[quizStep] === option.name));
+        button.innerHTML = `<img src="${option.image}" alt="">`;
+        button.addEventListener("click", () => {
+          quizAnswers[quizStep] = option.name;
+          quizOptions.querySelectorAll(".mobile-quiz-option").forEach((item) => {
+            const isSelected = item.dataset.option === option.name;
+            item.classList.toggle("is-selected", isSelected);
+            item.setAttribute("aria-pressed", String(isSelected));
+          });
+          quizNext.disabled = false;
+        });
+        quizOptions.append(button);
+      });
+    }
+
+    function showQuizResult() {
+      const hasFruit = quizAnswers.includes("Bosbessen") || quizAnswers.includes("Aardbeienconfituur");
+      const hasChocolate = quizAnswers.includes("Nutella");
+      const resultTitle = hasFruit && hasChocolate
+        ? "fruit & choco"
+        : hasFruit
+          ? "fruit fantasy"
+          : hasChocolate
+            ? "choco fantasy"
+            : "sweet classic";
+
+      quizPrompt.textContent = "resultaat";
+      quizOptions.hidden = true;
+      quizNext.hidden = true;
+      quizResult.hidden = false;
+      document.querySelector("#quiz-result-toppings").textContent =
+        quizAnswers.map((answer) => answer.toLowerCase()).join(" + ");
+      document.querySelector("#quiz-result-title").textContent = resultTitle;
+    }
+
+    quizNext.addEventListener("click", () => {
+      if (!quizAnswers[quizStep]) return;
+      if (quizStep < quizQuestions.length - 1) {
+        quizStep += 1;
+        renderQuizStep();
+      } else {
+        showQuizResult();
+      }
+    });
+
+    document.querySelector("#quiz-restart").addEventListener("click", () => {
+      quizAnswers.fill(null);
+      quizStep = 0;
+      renderQuizStep();
+    });
+
+    renderQuizStep();
+  </script>
 </body>
 </html>
