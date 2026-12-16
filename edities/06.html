@@ -1,409 +1,279 @@
-<!doctype html>
+ <!doctype html>
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>editie 06 - map of sweets</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="icon" type="image/gif" href="../favicon.gif?v=2">
   <style>
-    /* ================= BASIS ================= */
-    body.editie-06 {
-      margin: 0;
-      padding: 0;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      background-color: #fff7fc;
-    }
+    :root { --land:#a1d3e4; --bg:#fff7fc; --pink:#f462a6; --soft:#f8d2ea; --ink:#585556; }
+    body.editie-06 { margin:0; height:100vh; height:100dvh; overflow:hidden; background:var(--bg); }
+    #map { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; display:block; }
+    #map.drag { cursor:grabbing; }
+    #land * { fill:var(--land); stroke:none; }
 
-    /* Scrollbare & zoombare viewport */
-    .editie-06 .map-scroll-area {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      overflow: auto;
-      cursor: grab;
-      user-select: none;
-      -webkit-overflow-scrolling: touch;
-    }
+    /* stars: solid = recommendation, hollow = want to visit */
+    .pin { cursor:pointer; outline:none; }
+    .pin .shape { stroke-linejoin:round; transition:transform .15s; transform-box:fill-box; transform-origin:center; }
+    .pin.rec .shape { fill:var(--pink); stroke:var(--pink); stroke-width:3; }
+    .pin.wish .shape { fill:var(--bg); stroke:var(--pink); stroke-width:2.2; }
+    .pin:hover .shape, .pin:focus-visible .shape, .pin.on .shape { transform:scale(1.3); }
+    .pin.on.wish .shape { fill:var(--soft); }
+    .pin.hidden { display:none; }
 
-    .editie-06 .map-scroll-area.is-dragging {
-      cursor: grabbing;
-    }
+    .tip { position:fixed; z-index:20; pointer-events:none; opacity:0; transform:translate(-50%,-135%);
+      padding:2px 9px; border-radius:99px; background:#eaf7fc; border:1px solid var(--pink);
+      color:#4f4d50; font:italic 12px Georgia,serif; white-space:nowrap; transition:opacity .12s; }
+    .tip.show { opacity:1; }
 
-    /* Scroll-ruimte die exact meegroeit met de ingezoomde kaart */
-    .editie-06 .map-scroll-spacer {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
+    .brand { position:fixed; top:16px; left:20px; z-index:10; font:italic 22px Georgia,serif; color:var(--pink); pointer-events:none; }
+    .map-controls { position:fixed; left:2.5%; bottom:5.5%; display:flex; flex-direction:column; gap:12px; z-index:30; }
+    .oval-btn { width:192px; height:50px; border:none; border-radius:50%; background:var(--soft); color:var(--ink);
+      font:italic 15px system-ui,sans-serif; cursor:pointer; transition:.2s; }
+    .oval-btn:hover, .oval-btn.is-active { background:#e6f7ff; }
+    .zoom { position:fixed; right:2.5%; top:50%; transform:translateY(-50%); z-index:30; display:flex; flex-direction:column; gap:8px; }
+    .zoom button { width:40px; height:40px; border-radius:50%; border:none; background:var(--soft); color:var(--ink); font:20px system-ui; cursor:pointer; }
+    .zoom button:hover { background:#e6f7ff; }
 
-    /* Kaart met position: relative zodat alle sterren met % meeschalen */
-    .editie-06 .map-container {
-      position: relative;
-      width: 92vw;
-      max-width: 1400px;
-      aspect-ratio: 16 / 9;
-      flex-shrink: 0;
-      transform-origin: center center;
-      transform: scale(var(--map-scale, 2.6));
-      will-change: transform;
+    /* sidebar (desktop) / bottom sheet (mobile) */
+    #panel { position:fixed; z-index:40; background:var(--bg); color:var(--ink); padding:28px 26px 24px; box-sizing:border-box; overflow:auto;
+      top:0; right:0; bottom:0; width:min(360px,90vw); border-left:2px solid var(--soft);
+      transform:translateX(105%); transition:transform .35s cubic-bezier(.2,.8,.2,1); }
+    #panel.open { transform:none; }
+    #panel .x { position:absolute; top:12px; right:14px; width:36px; height:36px; border:none; border-radius:50%; background:var(--soft); font-size:20px; cursor:pointer; color:var(--ink); }
+    #panel .pill { display:inline-block; padding:3px 12px; border-radius:99px; font:italic 13px Georgia,serif; border:1.5px solid var(--pink); }
+    #panel .pill.rec { background:var(--pink); color:#fff; }
+    #panel h2 { margin:14px 0 2px; font:italic 700 28px/1.1 Georgia,serif; }
+    #panel .place { margin:0 0 16px; opacity:.7; font-size:15px; }
+    #panel .note { font-size:15px; line-height:1.5; margin:0 0 16px; }
+    #panel img { width:100%; border-radius:14px; margin-bottom:16px; }
+    #panel a.go { display:inline-block; padding:9px 18px; border-radius:99px; background:var(--soft); color:var(--ink); text-decoration:none; font:italic 14px Georgia,serif; }
+    #panel a.go:hover { background:#e6f7ff; }
+    @media (max-width:700px) {
+      #panel { top:auto; left:0; right:0; width:auto; max-height:46vh; border-left:none; border-top:2px solid var(--soft); border-radius:22px 22px 0 0;
+        padding-bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateY(105%); }
+      #panel.open { transform:none; }
+      .oval-btn { width:150px; height:42px; font-size:13px; }
+      .map-controls { left:12px; bottom:calc(16px + env(safe-area-inset-bottom)); gap:8px; }
+      body.sheet .map-controls, body.sheet .zoom { display:none; }
+      .zoom { right:10px; }
     }
-
-    .editie-06 .world-map-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      pointer-events: none;
-    }
-
-    /* ================= STERREN (POSITION ABSOLUTE IN %) ================= */
-    .editie-06 .star-pin {
-      position: absolute;
-      transform: translate(-50%, -50%) scale(var(--star-scale, 0.55));
-      width: 3.2%;
-      min-width: 20px;
-      max-width: 40px;
-      aspect-ratio: 1 / 1;
-      padding: 0;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      z-index: 5;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .editie-06 .star-pin img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    /* Fallback ster indien afbeelding niet gevonden wordt */
-    .editie-06 .star-fallback {
-      width: 100%;
-      height: 100%;
-      clip-path: polygon(
-        50% 0%, 61% 35%, 98% 35%, 68% 57%,
-        79% 91%, 50% 70%, 21% 91%, 32% 57%,
-        2% 35%, 39% 35%
-      );
-    }
-
-    .editie-06 .star-pin.recommendation .star-fallback {
-      background: radial-gradient(circle at 35% 35%, #c7f5ff, #4fc3f7);
-    }
-
-    .editie-06 .star-pin.wishlist .star-fallback {
-      background: radial-gradient(circle at 35% 35%, #ffe3f1, #f48fb1);
-    }
-
-    .editie-06 .star-pin:hover,
-    .editie-06 .star-pin:focus-visible {
-      transform: translate(-50%, -50%) scale(calc(var(--star-scale, 0.55) * 1.25));
-      z-index: 25;
-      outline: none;
-    }
-
-    /* Kleinere hover label (geen pop-up) */
-    .editie-06 .star-label {
-      position: absolute;
-      left: 50%;
-      bottom: 112%;
-      transform: translateX(-50%) scale(var(--label-scale, 0.7)) translateY(3px);
-      transform-origin: bottom center;
-      white-space: nowrap;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background-color: #eaf7fc;
-      border: 1px solid #f462a6;
-      color: #4f4d50;
-      font-family: Georgia, 'Times New Roman', serif;
-      font-style: italic;
-      font-size: 10.5px;
-      line-height: 1.25;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.14s ease, transform 0.14s ease;
-    }
-
-    .editie-06 .star-pin:hover .star-label,
-    .editie-06 .star-pin:focus-visible .star-label {
-      opacity: 1;
-      transform: translateX(-50%) scale(var(--label-scale, 0.7)) translateY(0);
-    }
-
-    /* ================= OVALE KNOPPEN LINKSOM ================= */
-    .editie-06 .map-controls {
-      position: fixed;
-      left: 2.5%;
-      bottom: 5.5%;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      z-index: 30;
-    }
-
-    .editie-06 .oval-btn {
-      width: 192px;
-      height: 50px;
-      border-radius: 50%;
-      background: #f8d2ea;
-      color: #585556;
-      font-family: system-ui, sans-serif;
-      font-style: italic;
-      font-size: 15px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .editie-06 .oval-btn:hover,
-    .editie-06 .oval-btn.is-active {
-      background: #e6f7ff;
-      color: #585556;
-    }
-
-    /* ================= FOOTER ================= */
-    .editie-06 footer {
-      position: fixed;
-      right: 2.5%;
-      bottom: 2.5%;
-      z-index: 30;
-    }
-
-    .editie-06 footer a {
-      color: #e87ab8;
-      text-decoration: none;
-      font-size: 14px;
-    }
-
-    .editie-06 footer a:hover {
-      text-decoration: underline;
-    }
+    footer { position:fixed; right:2.5%; bottom:2.5%; z-index:30; }
+    footer a { color:#e87ab8; text-decoration:none; font:14px system-ui,sans-serif; }
+    footer a:hover { text-decoration:underline; }
+    #msg { position:fixed; inset:0; display:none; place-items:center; text-align:center; padding:30px; font:italic 18px Georgia,serif; color:var(--pink); }
   </style>
 </head>
 <body class="editie-06">
 
-  <div class="map-scroll-area" id="mapScrollArea">
-    <div class="map-scroll-spacer" id="mapScrollSpacer">
+  <div class="brand">map of sweets</div>
+  <svg id="map" aria-label="Wereldkaart met favoriete cafés">
+    <g id="world">
+      <g id="land"></g>
+      <g id="pins"></g>
+    </g>
+  </svg>
+  <div class="tip" id="tip"></div>
+  <div id="msg">de kaart kon niet laden: open deze pagina via Live Server of GitHub Pages (niet via dubbelklikken)</div>
 
-      <!-- Kaart met position: relative -->
-      <div class="map-container" id="mapContainer">
-        <img src="../beeld/blueworldmap.PNG" alt="Wereldkaart illustratie" class="world-map-img" draggable="false">
-
-        <!-- ================= RECOMMENDATIONS ================= -->
-        <button
-          class="star-pin recommendation"
-          style="left: 51%; top: 20%;"
-          data-label="Gent - In Choc"
-          aria-label="Gent - In Choc">
-          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-          <span class="star-fallback" style="display:none;"></span>
-        </button>
-
-        <button
-          class="star-pin recommendation"
-          style="left: 50%; top: 20%;"
-          data-label="Gent - Norman Bakery"
-          aria-label="Gent - Norman Bakery">
-          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-          <span class="star-fallback" style="display:none;"></span>
-        </button>
-
-        <button
-          class="star-pin recommendation"
-          style="left: 50.5%; top: 20%;"
-          data-label="Antwerpen - HE kaffei"
-          aria-label="Antwerpen - HE kaffei">
-          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-          <span class="star-fallback" style="display:none;"></span>
-        </button>
-
-        <button
-          class="star-pin recommendation"
-          style="left: 52%; top: 14%;"
-          data-label="Noorwegen - Koselig Cafe Arendal"
-          aria-label="Noorwegen - Koselig Cafe Arendal">
-          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-          <span class="star-fallback" style="display:none;"></span>
-        </button>
-
-        <!-- ================= WANT TO VISIT ================= -->
-        <button
-          class="star-pin wishlist"
-          style="left: 52%; top: 22%;"
-          data-label="Milan - Bar Luce"
-          aria-label="Milan - Bar Luce">
-          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-          <span class="star-fallback" style="display:none;"></span>
-        </button>
-
-        <button
-          class="star-pin wishlist"
-          style="left: 81.2%; top: 27%;"
-          data-label="Seoul - Swan Cafe"
-          aria-label="Seoul - Swan Cafe">
-          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-          <span class="star-fallback" style="display:none;"></span>
-        </button>
-
-        <button
-          class="star-pin wishlist"
-          style="left: 83%; top: 28%;"
-          data-label="Tokyo - Retro Cafe"
-          aria-label="Tokyo - Retro Cafe">
-          <img src="../beeld/pinkstar.png" alt="" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
-          <span class="star-fallback" style="display:none;"></span>
-        </button>
-
-      </div>
-    </div>
-  </div>
-
-  <!-- Knoppen linksonder -->
   <div class="map-controls">
     <button type="button" class="oval-btn" id="btnRecs">recommendations</button>
     <button type="button" class="oval-btn" id="btnVisit">want to visit</button>
   </div>
+  <div class="zoom">
+    <button id="zin" aria-label="zoom in">+</button>
+    <button id="zout" aria-label="zoom out">−</button>
+    <button id="zreset" aria-label="hele wereld" style="font-size:15px">⌂</button>
+  </div>
 
-  <footer>
-    <a href="../index.html">overzicht</a>
-  </footer>
+  <aside id="panel" aria-live="polite">
+    <button class="x" aria-label="sluiten">×</button>
+    <span class="pill" id="pPill"></span>
+    <h2 id="pName"></h2>
+    <p class="place" id="pPlace"></p>
+    <img id="pImg" alt="" hidden>
+    <p class="note" id="pNote"></p>
+    <a class="go" id="pLink" target="_blank" rel="noopener">open in google maps ↗</a>
+  </aside>
 
-  <script>
-    const scrollArea = document.getElementById('mapScrollArea');
-    const spacer = document.getElementById('mapScrollSpacer');
-    const container = document.getElementById('mapContainer');
-    const btnRecs = document.getElementById('btnRecs');
-    const btnVisit = document.getElementById('btnVisit');
-    const stars = document.querySelectorAll('.star-pin');
+  <footer><a href="../index.html">overzicht</a></footer>
 
-    // Hover-labels toevoegen vanuit data-label
-    stars.forEach(star => {
-      const labelText = star.dataset.label;
-      if (labelText && !star.querySelector('.star-label')) {
-        const span = document.createElement('span');
-        span.className = 'star-label';
-        span.textContent = labelText;
-        star.appendChild(span);
-      }
-    });
+<script>
+/* =====================================================================
+   JOUW CAFÉS — hier voeg je nieuwe toe (kopieer een regel).
+   type: 'rec' = recommendation (volle ster) | 'wish' = want to visit (holle ster)
+   lat/lon: rechtsklik op de plek in Google Maps en klik op de coördinaten.
+   note / img / link zijn optioneel. dx/dy = fijn schuiven als een ster net naast de kust valt.
+   ===================================================================== */
+const CAFES = [
+  { name:'Yibei Tea',          city:'Gent',      country:'België',  type:'rec',  lat:51.0543, lon:3.7174,  note:'' },
+  { name:'HE Kaffei',          city:'Antwerpen', country:'België',  type:'rec',  lat:51.2194, lon:4.4025,  note:'' },
+  { name:'Koselig Cafe',       city:'Arendal',   country:'Noorwegen', type:'rec', lat:58.4615, lon:8.7725, note:'' },
+  { name:'Swan Cafe',          city:'Seoul',     country:'Zuid-Korea', type:'wish', lat:37.5665, lon:126.978, note:'' },
+  { name:'Retro Cafe',         city:'Tokyo',     country:'Japan',   type:'wish', lat:35.6762, lon:139.6503, dx:-11, dy:-5, note:'' },
+  { name:'Bar Luce',           city:'Milaan',    country:'Italië',  type:'wish', lat:45.4453, lon:9.2010,  dx:11, dy:-6, note:'' },
+  { name:'In Choc',            city:'Gent',      country:'België',  type:'wish', lat:51.0543, lon:3.7174,  note:'' }
+];
 
-    const MIN_SCALE = 1;
-    const MAX_SCALE = 4.5;
+/* ---------- projectie: afgestemd op jouw worldmap.svg (Mercator) ---------- */
+const W = 1567.65, H = 777.92;
+const proj = (lat, lon) => {
+  const m = Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360)) * 180/Math.PI;
+  return [4.334*lon + 741.25, 500 - 3.927*m];
+};
 
-    // Start ingezoomd op Europa (EU) met scale()
-    let currentScale = 2.6;
+const $ = id => document.getElementById(id);
+const svg = $('map'), world = $('world'), pinsG = $('pins'), tip = $('tip'), panel = $('panel');
+const NS = 'http://www.w3.org/2000/svg';
+let vw, vh, k = 1, tx = 0, ty = 0, kMin = 1, kMax = 60, selected = null, anim = 0;
 
-    function updateScrollBounds() {
-      const baseWidth = container.offsetWidth;
-      const baseHeight = container.offsetHeight;
-      const scaledWidth = baseWidth * currentScale;
-      const scaledHeight = baseHeight * currentScale;
+/* ---------- kaart laden (vector, dus altijd scherp) ---------- */
+fetch('../beeld/worldmap.svg').then(r => r.text()).then(txt => {
+  const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+  doc.querySelectorAll('style').forEach(s => s.remove());
+  doc.querySelectorAll('path,circle,polygon').forEach(n => { n.removeAttribute('class'); $('land').appendChild(document.importNode(n, true)); });
+}).catch(() => { $('msg').style.display = 'grid'; });
 
-      spacer.style.width = `${Math.max(scrollArea.clientWidth, scaledWidth)}px`;
-      spacer.style.height = `${Math.max(scrollArea.clientHeight, scaledHeight)}px`;
-    }
+/* ---------- sterren ---------- */
+const starPts = Array.from({length:10}, (_, i) => {
+  const a = -Math.PI/2 + i*Math.PI/5, r = i % 2 ? 4.8 : 10;
+  return (r*Math.cos(a)).toFixed(2) + ',' + (r*Math.sin(a)).toFixed(2);
+}).join(' ');
 
-    function updateScale() {
-      currentScale = Math.min(Math.max(MIN_SCALE, currentScale), MAX_SCALE);
-      container.style.setProperty('--map-scale', currentScale);
+CAFES.forEach((c, i) => {
+  [c.x, c.y] = proj(c.lat, c.lon); c.x += c.dx || 0; c.y += c.dy || 0;
+  const g = document.createElementNS(NS, 'g');
+  g.setAttribute('class', 'pin ' + c.type); g.setAttribute('tabindex', 0); g.setAttribute('role', 'button');
+  g.setAttribute('aria-label', `${c.name}, ${c.city}`); g.dataset.i = i;
+  g.innerHTML = `<circle r="15" fill="transparent"/><polygon class="shape" points="${starPts}"/>`;
+  pinsG.appendChild(g); c.el = g;
+  g.addEventListener('pointerenter', e => e.pointerType === 'mouse' && showTip(c));
+  g.addEventListener('pointerleave', () => tip.classList.remove('show'));
+  g.addEventListener('keydown', e => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), select(c)));
+});
 
-      const starScale = Math.max(0.32, 1.3 / currentScale);
-      const labelScale = Math.max(0.45, Math.min(0.8, 1.6 / currentScale));
+/* stars die bijna op dezelfde plek staan waaieren een beetje uit, zodat je ze allemaal kunt aanklikken */
+CAFES.forEach(c => { c.grp = CAFES.filter(o => Math.hypot(o.x-c.x, o.y-c.y) < 4); });
+CAFES.forEach(c => {
+  c.off = (c.grp.indexOf(c) - (c.grp.length-1)/2) * 24;
+  c.x = c.grp.reduce((a, o) => a + o.x, 0) / c.grp.length;     // groep deelt één middelpunt
+  c.y = c.grp.reduce((a, o) => a + o.y, 0) / c.grp.length;
+});
 
-      stars.forEach(star => {
-        star.style.setProperty('--star-scale', starScale);
-        star.style.setProperty('--label-scale', labelScale);
-      });
+function showTip(c) {
+  tip.textContent = `${c.name} · ${c.city}`;
+  tip.style.left = (c.x*k + tx + c.off*1.25) + 'px'; tip.style.top = (c.y*k + ty) + 'px';
+  tip.classList.add('show');
+}
 
-      updateScrollBounds();
-    }
+/* ---------- weergave ---------- */
+function clamp() {
+  const m = 80, mw = W*k, mh = H*k;
+  tx = mw < vw ? (vw-mw)/2 : Math.min(m, Math.max(vw-mw-m, tx));
+  ty = mh < vh ? (vh-mh)/2 : Math.min(m, Math.max(vh-mh-m, ty));
+}
+function render() {
+  clamp();
+  world.setAttribute('transform', `translate(${tx} ${ty}) scale(${k})`);
+  const s = 1.25 / k;                       // sterren blijven even groot op je scherm
+  CAFES.forEach(c => c.el.setAttribute('transform', `translate(${c.x} ${c.y}) scale(${s}) translate(${c.off} 0)`));
+  tip.classList.remove('show');
+}
+function resize() {
+  vw = innerWidth; vh = innerHeight;
+  kMin = Math.min(vw/W, vh/H);
+  k = Math.max(k, kMin); render();
+}
+function zoomAt(f, cx, cy) {
+  const nk = Math.min(kMax, Math.max(kMin, k*f)); f = nk/k;
+  tx = cx - (cx - tx)*f; ty = cy - (cy - ty)*f; k = nk; render();
+}
+function flyTo(x, y, nk, ax, ay, ms = 500) {   // vloeiend naar een punt, gecentreerd rond (ax, ay)
+  cancelAnimationFrame(anim);
+  const k0 = k, tx0 = tx, ty0 = ty, t0 = performance.now();
+  nk = Math.min(kMax, Math.max(kMin, nk));
+  const tx1 = ax - x*nk, ty1 = ay - y*nk;
+  (function step(t) {
+    const p = Math.min(1, (t - t0)/ms), e = 1 - Math.pow(1-p, 3);
+    k = k0 + (nk-k0)*e; tx = tx0 + (tx1-tx0)*e; ty = ty0 + (ty1-ty0)*e; render();
+    if (p < 1) anim = requestAnimationFrame(step);
+  })(t0);
+}
+const mobile = () => matchMedia('(max-width:700px)').matches;
+const viewArea = () => mobile() ? [vw/2, (vh*0.54)/2] : [(vw-360)/2, vh/2];
 
-    function centerOnEurope() {
-      updateScrollBounds();
-      scrollArea.scrollLeft = (scrollArea.scrollWidth - scrollArea.clientWidth) * 0.52;
-      scrollArea.scrollTop = (scrollArea.scrollHeight - scrollArea.clientHeight) * 0.18;
-    }
+/* ---------- sidebar ---------- */
+function select(c) {
+  if (selected) selected.el.classList.remove('on');
+  selected = c; c.el.classList.add('on');
+  $('pPill').textContent = c.type === 'rec' ? 'recommendation' : 'want to visit';
+  $('pPill').className = 'pill ' + c.type;
+  $('pName').textContent = c.name;
+  $('pPlace').textContent = `${c.city}, ${c.country}`;
+  $('pNote').textContent = c.note || ''; $('pNote').hidden = !c.note;
+  $('pImg').hidden = !c.img; if (c.img) $('pImg').src = c.img;
+  $('pLink').href = c.link || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${c.name} ${c.city}`);
+  panel.classList.add('open'); document.body.classList.add('sheet');
+  const [ax, ay] = viewArea(); flyTo(c.x, c.y, Math.max(k, kMin*7), ax, ay);
+}
+function closePanel() {
+  if (selected) selected.el.classList.remove('on'); selected = null;
+  panel.classList.remove('open'); document.body.classList.remove('sheet');
+}
+panel.querySelector('.x').onclick = closePanel;
+addEventListener('keydown', e => e.key === 'Escape' && closePanel());
 
-    // Zoomen met trackpad pinch (ctrlKey/metaKey) zonder verder dan scale=1 uit te zoomen
-    scrollArea.addEventListener('wheel', (e) => {
-      if (e.metaKey || e.ctrlKey) {
-        e.preventDefault();
-        const factor = Math.exp(-e.deltaY * 0.008);
-        const nextScale = Math.min(Math.max(MIN_SCALE, currentScale * factor), MAX_SCALE);
-        if (nextScale === currentScale) return;
+/* ---------- slepen, pinch en scrollen ---------- */
+const ptrs = new Map(); let down = null, moved = false, pinch = 0;
+svg.addEventListener('pointerdown', e => {
+  cancelAnimationFrame(anim);
+  ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1) { down = { x:e.clientX, y:e.clientY, t:e.target }; moved = false; }
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = Math.hypot(a[0]-b[0], a[1]-b[1]); moved = true; }
+});
+svg.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a[0]-b[0], a[1]-b[1]);
+    if (pinch) zoomAt(d/pinch, (a[0]+b[0])/2, (a[1]+b[1])/2);
+    pinch = d; return;
+  }
+  if (!moved && Math.hypot(e.clientX-down.x, e.clientY-down.y) < 6) return;
+  if (!moved) { moved = true; svg.setPointerCapture(e.pointerId); svg.classList.add('drag'); }
+  tx += e.clientX - prev[0]; ty += e.clientY - prev[1]; render();
+});
+const end = e => {
+  const wasTap = ptrs.size === 1 && !moved && down;
+  ptrs.delete(e.pointerId); pinch = 0; svg.classList.remove('drag');
+  if (wasTap) { const p = down.t.closest && down.t.closest('.pin'); p ? select(CAFES[p.dataset.i]) : closePanel(); }
+  if (!ptrs.size) down = null;
+};
+svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+svg.addEventListener('wheel', e => {
+  e.preventDefault(); cancelAnimationFrame(anim);
+  zoomAt(Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0018)), e.clientX, e.clientY);
+}, { passive:false });
 
-        const ratioX = (scrollArea.scrollLeft + scrollArea.clientWidth / 2) / Math.max(1, scrollArea.scrollWidth);
-        const ratioY = (scrollArea.scrollTop + scrollArea.clientHeight / 2) / Math.max(1, scrollArea.scrollHeight);
+/* ---------- knoppen ---------- */
+$('zin').onclick  = () => zoomAt(1.6, vw/2, vh/2);
+$('zout').onclick = () => zoomAt(1/1.6, vw/2, vh/2);
+$('zreset').onclick = () => { closePanel(); flyTo(W/2, H/2, kMin, vw/2, vh/2); };
+let filter = 'all';
+function toggle(type) {
+  filter = filter === type ? 'all' : type;
+  $('btnRecs').classList.toggle('is-active', filter === 'rec');
+  $('btnVisit').classList.toggle('is-active', filter === 'wish');
+  CAFES.forEach(c => c.el.classList.toggle('hidden', filter !== 'all' && c.type !== filter));
+  if (selected && selected.el.classList.contains('hidden')) closePanel();
+}
+$('btnRecs').onclick = () => toggle('rec'); $('btnVisit').onclick = () => toggle('wish');
 
-        currentScale = nextScale;
-        updateScale();
-
-        scrollArea.scrollLeft = ratioX * scrollArea.scrollWidth - scrollArea.clientWidth / 2;
-        scrollArea.scrollTop = ratioY * scrollArea.scrollHeight - scrollArea.clientHeight / 2;
-      }
-    }, { passive: false });
-
-    // Klikken en slepen om binnen de kaart te scrollen
-    let isDragging = false;
-    let startX = 0;
-    let startY = 0;
-    let startScrollLeft = 0;
-    let startScrollTop = 0;
-
-    scrollArea.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.star-pin') || e.target.closest('button')) return;
-      isDragging = true;
-      scrollArea.classList.add('is-dragging');
-      startX = e.clientX;
-      startY = e.clientY;
-      startScrollLeft = scrollArea.scrollLeft;
-      startScrollTop = scrollArea.scrollTop;
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      scrollArea.scrollLeft = startScrollLeft - (e.clientX - startX);
-      scrollArea.scrollTop = startScrollTop - (e.clientY - startY);
-    });
-
-    window.addEventListener('mouseup', () => {
-      if (!isDragging) return;
-      isDragging = false;
-      scrollArea.classList.remove('is-dragging');
-    });
-
-    // Filterknoppen
-    let activeFilter = 'all';
-
-    function toggleFilter(type) {
-      activeFilter = activeFilter === type ? 'all' : type;
-      btnRecs.classList.toggle('is-active', activeFilter === 'recommendation');
-      btnVisit.classList.toggle('is-active', activeFilter === 'wishlist');
-
-      stars.forEach(star => {
-        const show = activeFilter === 'all' || star.classList.contains(activeFilter);
-        star.style.display = show ? 'flex' : 'none';
-      });
-    }
-
-    btnRecs.addEventListener('click', () => toggleFilter('recommendation'));
-    btnVisit.addEventListener('click', () => toggleFilter('wishlist'));
-
-    window.addEventListener('resize', updateScrollBounds);
-
-    // Initiale zoom op EU en centreren
-    updateScale();
-    centerOnEurope();
-  </script>
-
+/* ---------- start: Europa ---------- */
+addEventListener('resize', resize);
+resize();
+const eu = proj(50, 12); k = kMin*3.2; tx = vw/2 - eu[0]*k; ty = vh/2 - eu[1]*k; render();
+</script>
 </body>
 </html>

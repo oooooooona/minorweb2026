@@ -500,57 +500,13 @@ body {
 @media (max-width: 600px) {
   .editie-03 {
     min-height: 100svh;
-    height: auto;
-    overflow: visible;
-    background-color: #fff;
+    height: 100svh;
+    overflow: hidden;
+    background: #fff;
   }
 
-  .editie-03 .ingredients-layout {
-    flex: none;
-    min-height: 100svh;
-    overflow: visible;
-  }
-
-  .editie-03 .ingredient-butter {
-    top: 19%;
-    left: 11%;
-    width: 30vw;
-  }
-
-  .editie-03 .ingredient-powdered-sugar {
-    top: 30%;
-    right: 15%;
-    width: 27vw;
-  }
-
-  .editie-03 .ingredient-blueberries {
-    top: 43%;
-    left: 8%;
-    width: 28vw;
-  }
-
-  .editie-03 .ingredient-brown-sugar {
-    top: 56%;
-    right: 5%;
-    width: 32vw;
-  }
-
-  .editie-03 .ingredient-jam {
-    top: 63%;
-    bottom: auto;
-    left: 15%;
-    width: 26vw;
-  }
-
-  .editie-03 .ingredient-chocolate-spread {
-    top: 78%;
-    right: 23%;
-    bottom: auto;
-    width: 29vw;
-  }
-
-  .editie-03 footer {
-    padding: 1rem;
+  .editie-03 > * {
+    display: none !important;
   }
 }
 
