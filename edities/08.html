@@ -46,15 +46,29 @@
 
     .overview-link {
       position: fixed;
-      top: 1rem;
+      top: 0.8rem;
       right: 1rem;
       z-index: 3;
-      color: var(--fg);
+      color: #b30089;
       text-decoration: none;
+      font: 700 0.75rem / 1 system-ui, -apple-system, sans-serif;
     }
 
     .overview-link:hover {
-      text-decoration: underline;
+      color: #1900ff;
+    }
+
+    .stand-percentage {
+      position: fixed;
+      bottom: 0.8rem;
+      left: 50%;
+      z-index: 2;
+      margin: 0;
+      color: var(--fg);
+      font-size: 0.75rem;
+      text-align: center;
+      white-space: nowrap;
+      transform: translateX(-50%);
     }
 
     /* De hemelboog waarin de boule de Berlin (zon) of mooncake (maan) beweegt */
@@ -197,6 +211,7 @@
       <img id="svg-maan" src="../beeld/mooncake.png" alt="" style="display: none;">
     </div>
   </section>
+  <p id="stand-percentage" class="stand-percentage" aria-live="polite"></p>
 
   <script>
     const STANDAARD_LAT = 51.2;
@@ -325,6 +340,10 @@
       const lagen = bepaalLagen(zonOp, voortgang);
       document.body.style.setProperty("--sterren", lagen.sterren);
       document.body.style.setProperty("--wolken", lagen.wolken);
+
+      const hemellichaamNaam = zonOp ? "zon" : "maan";
+      document.getElementById("stand-percentage").textContent =
+        `stand van de ${hemellichaamNaam}: ${Math.round(voortgang * 100)}%`;
 
       // Geen zichtbare tekst: de stand staat alleen voor schermlezers
       document.getElementById("hemel").setAttribute("aria-label", standTekst);
