@@ -49,6 +49,8 @@
     #panel .note { font-size:15px; line-height:1.5; margin:0 0 16px; }
     #panel img { width:100%; border-radius:14px; margin-bottom:16px; }
     #panel a.go { display:inline-block; padding:9px 18px; border-radius:99px; background:var(--soft); color:var(--ink); text-decoration:none; font:italic 14px Georgia,serif; }
+    #panel .links { display:flex; flex-wrap:wrap; gap:10px; }
+    #panel a.go[hidden] { display:none; }
     #panel a.go:hover { background:#e6f7ff; }
     @media (max-width:700px) {
       #panel { top:auto; left:0; right:0; width:auto; max-height:46vh; border-left:none; border-top:2px solid var(--soft); border-radius:22px 22px 0 0;
@@ -94,7 +96,10 @@
     <p class="place" id="pPlace"></p>
     <img id="pImg" alt="" hidden>
     <p class="note" id="pNote"></p>
-    <a class="go" id="pLink" target="_blank" rel="noopener">open in google maps ↗</a>
+    <div class="links">
+      <a class="go" id="pLink" target="_blank" rel="noopener">open in google maps ↗</a>
+      <a class="go" id="pInsta" target="_blank" rel="noopener" hidden>instagram ↗</a>
+    </div>
   </aside>
 
   <footer><a href="../index.html">overzicht</a></footer>
@@ -104,16 +109,16 @@
    JOUW CAFÉS — hier voeg je nieuwe toe (kopieer een regel).
    type: 'rec' = recommendation (volle ster) | 'wish' = want to visit (holle ster)
    lat/lon: rechtsklik op de plek in Google Maps en klik op de coördinaten.
-   note / img / link zijn optioneel. dx/dy = fijn schuiven als een ster net naast de kust valt.
+   note / img / maps / insta zijn optioneel (maps = volledige Google Maps-link, insta = @naam of volledige link). dx/dy = fijn schuiven als een ster net naast de kust valt.
    ===================================================================== */
 const CAFES = [
-  { name:'Yibei Tea',          city:'Gent',      country:'België',  type:'rec',  lat:51.0543, lon:3.7174,  note:'' },
-  { name:'HE Kaffei',          city:'Antwerpen', country:'België',  type:'rec',  lat:51.2194, lon:4.4025,  note:'' },
-  { name:'Koselig Cafe',       city:'Arendal',   country:'Noorwegen', type:'rec', lat:58.4615, lon:8.7725, note:'' },
-  { name:'Swan Cafe',          city:'Seoul',     country:'Zuid-Korea', type:'wish', lat:37.5665, lon:126.978, note:'' },
-  { name:'Retro Cafe',         city:'Tokyo',     country:'Japan',   type:'wish', lat:35.6762, lon:139.6503, note:'' },
-  { name:'Bar Luce',           city:'Milaan',    country:'Italië',  type:'wish', lat:45.4453, lon:9.2010, note:'' },
-  { name:'In Choc',            city:'Gent',      country:'België',  type:'wish', lat:51.0543, lon:3.7174,  note:'' }
+  { name:'Yibei Tea',          city:'Gent',      country:'België',  type:'rec',  lat:51.0543, lon:3.7174,  note:'', insta:'', maps:'' },
+  { name:'HE Kaffei',          city:'Antwerpen', country:'België',  type:'rec',  lat:51.2194, lon:4.4025,  note:'', insta:'', maps:'' },
+  { name:'Koselig Cafe',       city:'Arendal',   country:'Noorwegen', type:'rec', lat:58.4615, lon:8.7725, note:'', insta:'', maps:'https://www.google.com/maps/place/Koselig+Café/@58.4616062,8.761979,17z/data=!3m1!4b1!4m6!3m5!1s0x46479500419bb53d:0x77f8a4d25fed6a30!8m2!3d58.4616034!4d8.7645539!16s%2Fg%2F11zhpgc2cq?entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D' },
+  { name:'Swan Cafe',          city:'Seoul',     country:'Zuid-Korea', type:'wish', lat:37.5665, lon:126.978, note:'', insta:'https://www.instagram.com/coffee_swan/', maps:'https://www.google.com/maps/place/coffee_swan/data=!4m10!1m5!3m4!1s0x357c9f00415934bf:0xa7eecdb1210703b1!2scoffee_swan!16s%2Fg%2F11zcntvfv8!20s8Q98GVCG%2BR69!3m3!1s0x357c9f00415934bf:0xa7eecdb1210703b1!16s%2Fg%2F11zcntvfv8!20s8Q98GVCG%2BR69?entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D' },
+  { name:'Retro Cafe',         city:'Tokyo',     country:'Japan',   type:'wish', lat:35.6762, lon:139.6503, note:'', insta:'https://www.instagram.com/hiromi_sepia?igsh=NW1rZXp2ZDNzdXdt&utm_source=qr', maps:'https://www.google.com/maps/place/Showa+Retro+Cafe+Sepia/@35.7579437,139.8731966,17z/data=!3m1!4b1!4m6!3m5!1s0x601885a2afc008b9:0xc099c1ded08fcafd!8m2!3d35.7579394!4d139.8757715!16s%2Fg%2F12qfm3h2t?entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D' },
+  { name:'Bar Luce',           city:'Milaan',    country:'Italië',  type:'wish', lat:45.4453, lon:9.2010, note:'', insta:'', maps:'https://www.google.com/maps/place/Bar+Luce/@45.4440443,9.2027172,17z/data=!3m1!4b1!4m6!3m5!1s0x4786c43c65b4d10f:0x3890bf85ad36c9fd!8m2!3d45.4440406!4d9.2052921!16s%2Fg%2F11bccgl5vr?entry=ttu&g_ep=EgoyMDI2MTIxMy4wIKXMDSoASAFQAw%3D%3D' },
+  { name:'In Choc',            city:'Gent',      country:'België',  type:'wish', lat:51.0543, lon:3.7174,  note:'', insta:'', maps:'' }
 ];
 
 /* ---------- projectie: Equal Earth, afgestemd op worldmapBLUEYES.svg ---------- */
@@ -217,7 +222,9 @@ function select(c) {
   $('pPlace').textContent = `${c.city}, ${c.country}`;
   $('pNote').textContent = c.note || ''; $('pNote').hidden = !c.note;
   $('pImg').hidden = !c.img; if (c.img) $('pImg').src = c.img;
-  $('pLink').href = c.link || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${c.name} ${c.city}`);
+  $('pLink').href = c.maps || c.link || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${c.name} ${c.city}`);
+  const ig = c.insta ? (c.insta.startsWith('http') ? c.insta : 'https://www.instagram.com/' + c.insta.replace('@', '') + '/') : '';
+  $('pInsta').hidden = !ig; if (ig) $('pInsta').href = ig;
   panel.classList.add('open'); document.body.classList.add('sheet');
   const [ax, ay] = viewArea(); flyTo(c.x, c.y, Math.max(k, kMin*7), ax, ay);
 }
