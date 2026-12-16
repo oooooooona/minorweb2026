@@ -1,4 +1,4 @@
- <!doctype html>
+<!doctype html>
 <html lang="nl">
 <head>
   <meta charset="utf-8">
@@ -111,16 +111,20 @@ const CAFES = [
   { name:'HE Kaffei',          city:'Antwerpen', country:'België',  type:'rec',  lat:51.2194, lon:4.4025,  note:'' },
   { name:'Koselig Cafe',       city:'Arendal',   country:'Noorwegen', type:'rec', lat:58.4615, lon:8.7725, note:'' },
   { name:'Swan Cafe',          city:'Seoul',     country:'Zuid-Korea', type:'wish', lat:37.5665, lon:126.978, note:'' },
-  { name:'Retro Cafe',         city:'Tokyo',     country:'Japan',   type:'wish', lat:35.6762, lon:139.6503, dx:-11, dy:-5, note:'' },
-  { name:'Bar Luce',           city:'Milaan',    country:'Italië',  type:'wish', lat:45.4453, lon:9.2010,  dx:11, dy:-6, note:'' },
+  { name:'Retro Cafe',         city:'Tokyo',     country:'Japan',   type:'wish', lat:35.6762, lon:139.6503, note:'' },
+  { name:'Bar Luce',           city:'Milaan',    country:'Italië',  type:'wish', lat:45.4453, lon:9.2010, note:'' },
   { name:'In Choc',            city:'Gent',      country:'België',  type:'wish', lat:51.0543, lon:3.7174,  note:'' }
 ];
 
-/* ---------- projectie: afgestemd op jouw worldmap.svg (Mercator) ---------- */
-const W = 1567.65, H = 777.92;
+/* ---------- projectie: Equal Earth, afgestemd op worldmapBLUEYES.svg ---------- */
+const W = 1849.5, H = 989.81;
 const proj = (lat, lon) => {
-  const m = Math.log(Math.tan(Math.PI/4 + lat*Math.PI/360)) * 180/Math.PI;
-  return [4.334*lon + 741.25, 500 - 3.927*m];
+  const A1 = 1.340264, A2 = -0.081106, A3 = 0.000893, A4 = 0.003796;
+  const lam = (lon - 2.8576) * Math.PI/180, th = Math.asin(Math.sqrt(3)/2 * Math.sin(lat * Math.PI/180));
+  const t2 = th*th, t6 = t2*t2*t2;
+  const X = 2*Math.sqrt(3)*lam*Math.cos(th) / (3*(9*A4*t6*t2 + 7*A3*t6 + 3*A2*t2 + A1));
+  const Y = th*(A1 + A2*t2 + t6*(A3 + A4*t2));
+  return [877.5527 + 370.3129*X, 490.523 - 373.0708*Y];
 };
 
 const $ = id => document.getElementById(id);
@@ -129,10 +133,10 @@ const NS = 'http://www.w3.org/2000/svg';
 let vw, vh, k = 1, tx = 0, ty = 0, kMin = 1, kMax = 60, selected = null, anim = 0;
 
 /* ---------- kaart laden (vector, dus altijd scherp) ---------- */
-fetch('../beeld/worldmap.svg').then(r => r.text()).then(txt => {
+fetch('../beeld/worldmapBLUEYES.svg').then(r => r.text()).then(txt => {
   const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
   doc.querySelectorAll('style').forEach(s => s.remove());
-  doc.querySelectorAll('path,circle,polygon').forEach(n => { n.removeAttribute('class'); $('land').appendChild(document.importNode(n, true)); });
+  doc.querySelectorAll('path,circle,polygon,rect').forEach(n => { n.removeAttribute('class'); $('land').appendChild(document.importNode(n, true)); });
 }).catch(() => { $('msg').style.display = 'grid'; });
 
 /* ---------- sterren ---------- */
