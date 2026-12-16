@@ -46,8 +46,8 @@
       width: clamp(280px, 40vw, 440px);
       height: clamp(280px, 40vw, 440px);
       border-radius: 50%;
-      border: 1px solid #000;
-      background-color: #ffffff;
+      border: 1px solid #7a28cb;
+      background-color: #eaf2d7;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -57,8 +57,8 @@
       --angle: 0deg;
       background: conic-gradient(
         from var(--angle),
-        #FADCF0 0deg 35deg,   /* Het roze blokje */
-        #ffffff 35deg 360deg
+        #fc60a8 0deg 35deg,   /* Het roze blokje */
+        #eaf2d7 35deg 360deg
       );
     }
 
@@ -66,9 +66,9 @@
     .clock-inner {
       width: 68%;
       height: 68%;
-      background-color: #ffffff;
+      background-color: #eaf2d7;
       border-radius: 50%;
-      border: 1px solid #000;
+      border: 1px solid #7a28cb;
       display: flex;
       justify-content: center;
       align-items: center;
@@ -77,7 +77,7 @@
     /* De digitale tijd in het midden */
     #timeDisplay {
       font-size: clamp(1.8rem, 3.6vw, 3.2rem);
-      color: #000;
+      color: #7a28cb;
       letter-spacing: 2px;
     }
 
@@ -97,7 +97,7 @@
 
     /* Exacte posities van alle 9 foto's gebaseerd op jouw schetsen */
     .img-1 { right: 8%; top: 6%; max-width: 26vw; }       /* 01: Twee appels rechtsboven */
-    .img-2 { right: 2%; top: 5%; max-width: 34vw; }       /* 02: Appelringen rechts */
+    .img-2 { right: 0%; top: 5%; max-width: 34vw; }       /* 02: Appelringen rechts */
     .img-3 { right: 5%; top: 18%; max-width: 23vw; }      /* 03: Bladerdeeg repen rechts */
     .img-4 { right: 4%; top: 10%; max-width: 34vw; }      /* 04: Rauwe appel-deegrolletjes rechts */
     .img-5 { left: 4%; bottom: 4%; max-width: 38vw; }     /* 05: Appel-deegrolletjes linksonder */
@@ -146,14 +146,14 @@
 
     // Alle 9 stappen op volgorde met de exacte tijden van je schetsen
     const timeSteps = [
-      { threshold: 0.00, time: "08h50m", imgIndex: 0 },
-      { threshold: 0.11, time: "09h04m", imgIndex: 1 },
-      { threshold: 0.22, time: "09h10m", imgIndex: 2 },
-      { threshold: 0.33, time: "09h44m", imgIndex: 3 },
-      { threshold: 0.44, time: "09h51m", imgIndex: 4 },
-      { threshold: 0.55, time: "09h59m", imgIndex: 5 },
-      { threshold: 0.66, time: "10h15m", imgIndex: 6 },
-      { threshold: 0.77, time: "10h20m", imgIndex: 7 },
+      { threshold: 0.00, time: "00h00m", imgIndex: 0 },
+      { threshold: 0.11, time: "00h14m", imgIndex: 1 },
+      { threshold: 0.22, time: "00h24m", imgIndex: 2 },
+      { threshold: 0.33, time: "00h44m", imgIndex: 3 },
+      { threshold: 0.44, time: "00h51m", imgIndex: 4 },
+      { threshold: 0.55, time: "00h59m", imgIndex: 5 },
+      { threshold: 0.66, time: "01h15m", imgIndex: 6 },
+      { threshold: 0.77, time: "01h20m", imgIndex: 7 },
       { threshold: 0.88, time: "ready!", imgIndex: 8 }
     ];
 
