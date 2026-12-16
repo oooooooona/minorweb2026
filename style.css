@@ -87,8 +87,8 @@ body {
   z-index: 1;
   transform: translate(-50%, -50%);
   padding: 0.1em 0.25em;
-  color: rgb(255, 255, 7);
-  background-color: rgb(255, 41, 209);
+  color: #f5f2b8;
+  background-color: #e637bf;
   font-size: clamp(2rem, 1.3vw, 1rem);
   white-space: nowrap;
   opacity: 0;
@@ -181,7 +181,7 @@ body {
   padding: 0;
   border: 0;
   background: none;
-  color:  #f865b0;
+  color:  #fc60a8;
   font: inherit;
   text-align: left;
   -webkit-tap-highlight-color: transparent;
