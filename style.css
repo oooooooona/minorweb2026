@@ -390,30 +390,21 @@ body {
   background: url("beeld/pannekoek.png") center / contain no-repeat;
   transform: translate(-50%, -50%);
   touch-action: none;
-  cursor: crosshair;
-}
-
-.editie-03 .painting-instructions {
-  position: absolute;
-  top: 1rem;
-  left: 50%;
-  z-index: 2;
-  margin: 0;
-  padding: 0.45rem 0.7rem;
-  color: #dd61af;
-  font-size: clamp(0.75rem, 1.5vw, 0.95rem);
-  font-weight: 700;
-  text-align: center;
-  transform: translateX(-50%);
+  cursor: default;
 }
 
 .editie-03 .emoji-stamp {
   position: absolute;
   z-index: 1;
-  font-size: clamp(1.25rem, 3vw, 2.5rem);
+  font-size: clamp(1rem, 2.2vw, 1.75rem);
   line-height: 1;
   pointer-events: none;
   transform: translate(-50%, -50%);
+}
+
+.editie-03 .emoji-falling {
+  z-index: 2;
+  will-change: left, top, transform;
 }
 
 .editie-03 .ingredient {
@@ -436,6 +427,33 @@ body {
 
 .editie-03 .ingredient[aria-pressed="true"] {
   filter: drop-shadow(0 0 0.5rem #f865b0);
+}
+
+.editie-03.has-selected-ingredient,
+.editie-03.has-selected-ingredient * {
+  cursor: none;
+}
+
+.editie-03 .ingredient-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 5;
+  display: none;
+  width: clamp(4rem, 9vw, 7rem);
+  pointer-events: none;
+  transform: translate(-50%, -100%) rotate(-15deg);
+  filter: drop-shadow(0 0.2rem 0.25rem rgb(0 0 0 / 20%));
+}
+
+.editie-03 .ingredient-cursor.visible {
+  display: block;
+}
+
+.editie-03 .ingredient-cursor img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .editie-03 .ingredient:focus-visible {
@@ -493,15 +511,6 @@ body {
     overflow: visible;
   }
 
-  .editie-03 .painting-instructions {
-    top: 8%;
-    width: 100%;
-    padding: 0;
-    color: #dd61af;
-    font-size: clamp(1rem, 4vw, 1.25rem);
-    white-space: nowrap;
-  }
-
   .editie-03 .ingredient-butter {
     top: 19%;
     left: 11%;
@@ -538,55 +547,6 @@ body {
     right: 23%;
     bottom: auto;
     width: 29vw;
-  }
-
-  .editie-03 .ingredient-popup {
-    position: fixed;
-    inset: 50% auto auto 50%;
-    box-sizing: border-box;
-    width: min(84vw, 28rem);
-    max-width: none;
-    max-height: 85svh;
-    margin: 0;
-    padding: 2.5rem 1.25rem 1.25rem;
-    border: 0;
-    border-radius: 1rem;
-    background: #fff;
-    box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 18%);
-    transform: translate(-50%, -50%);
-  }
-
-  .editie-03 .ingredient-popup::backdrop {
-    background: rgb(0 0 0 / 45%);
-  }
-
-  .editie-03 .ingredient-popup h2 {
-    margin: 0 0 1rem;
-    color: #dd61af;
-    font-size: 1.2rem;
-    text-align: center;
-  }
-
-  .editie-03 .ingredient-popup-close {
-    position: absolute;
-    top: 0.5rem;
-    right: 0.65rem;
-    padding: 0.2rem 0.5rem;
-    border: 0;
-    background: transparent;
-    color: #dd61af;
-    font-size: 1.75rem;
-    line-height: 1;
-    cursor: pointer;
-  }
-
-  .editie-03 .ingredient-popup-photo {
-    display: grid;
-    min-height: min(55svh, 22rem);
-    place-items: center;
-    border: 1px dashed #dd61af;
-    border-radius: 0.5rem;
-    background: #fffafd;
   }
 
   .editie-03 footer {
