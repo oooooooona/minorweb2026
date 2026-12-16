@@ -64,8 +64,8 @@ if (crepe && ingredientCursor && ingredientCursorImage && ingredients.length > 0
       y: pointerPosition.y - bounds.top,
     };
     const landing = scatterInsideCrepe(
-      source.x + (Math.random() - 0.5) * 140,
-      source.y + 6 + Math.random() * 52,
+      source.x + (Math.random() - 0.5) * 48,
+      source.y + 2 + Math.random() * 22,
       bounds,
     );
     const startLeft = `${(source.x / bounds.width) * 100}%`;

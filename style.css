@@ -384,7 +384,7 @@ body {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(52vw, 79svh, 42rem);
+  width: min(60vw, 90svh, 48rem);
   aspect-ratio: 1;
   border-radius: 50%;
   background: url("beeld/pannekoek.png") center / contain no-repeat;
@@ -464,37 +464,37 @@ body {
 .editie-03 .ingredient-butter {
   top: 10%;
   left: 7%;
-  width: clamp(5rem, 14vw, 10.5rem);
+  width: clamp(3.5rem, 9.5vw, 7rem);
 }
 
 .editie-03 .ingredient-powdered-sugar {
   top: 8%;
   right: 8%;
-  width: clamp(5rem, 13vw, 9.75rem);
+  width: clamp(3.5rem, 9vw, 6.75rem);
 }
 
 .editie-03 .ingredient-blueberries {
   top: 43%;
   left: 5%;
-  width: clamp(5rem, 14vw, 10.5rem);
+  width: clamp(3.5rem, 9.5vw, 7rem);
 }
 
 .editie-03 .ingredient-brown-sugar {
   top: 44%;
   right: 4%;
-  width: clamp(5rem, 15vw, 11.25rem);
+  width: clamp(3.5rem, 10vw, 7.5rem);
 }
 
 .editie-03 .ingredient-jam {
   bottom: 13%;
   left: 11%;
-  width: clamp(4.5rem, 12vw, 9rem);
+  width: clamp(3.25rem, 8vw, 6rem);
 }
 
 .editie-03 .ingredient-chocolate-spread {
   right: 10%;
   bottom: 8%;
-  width: clamp(5rem, 14vw, 10.5rem);
+  width: clamp(3.5rem, 9.5vw, 7rem);
 }
 
 @media (max-width: 600px) {

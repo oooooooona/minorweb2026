@@ -47,6 +47,19 @@
       margin-bottom: 0.6rem;
     }
 
+    .overview-link {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      z-index: 3;
+      color: var(--fg);
+      text-decoration: none;
+    }
+
+    .overview-link:hover {
+      text-decoration: underline;
+    }
+
     h1 {
       margin: 0.25rem 0 0.5rem;
       font-size: clamp(1.8rem, 4vw, 2.5rem);
@@ -142,6 +155,7 @@
   </style>
 </head>
 <body class="dag">
+  <a class="overview-link" href="../index.html">overzicht</a>
   <header>
     <div id="stand-tekst" class="stand-badge">Stand van de zon: boven de horizon</div>
   </header>
