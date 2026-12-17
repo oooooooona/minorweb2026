@@ -42,7 +42,6 @@
     </button>
     <section class="mobile-quiz-result" id="quiz-result" aria-live="polite" hidden>
       <div class="mobile-quiz-result-card">
-        <p class="mobile-quiz-result-toppings" id="quiz-result-toppings"></p>
         <h2 id="quiz-result-title"></h2>
         <img class="mobile-quiz-art" alt="">
       </div>
@@ -133,8 +132,6 @@
       quizOptions.hidden = true;
       quizNext.hidden = true;
       quizResult.hidden = false;
-      document.querySelector("#quiz-result-toppings").textContent =
-        quizAnswers.map((answer) => answer.toLowerCase()).join(" + ");
       document.querySelector("#quiz-result-title").textContent = resultTitle;
       const resultIndex = quizAnswers.reduce(
         (index, answer, questionIndex) =>
