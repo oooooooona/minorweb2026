@@ -7,53 +7,6 @@
   <link rel="stylesheet" href="../style.css">
   <link rel="icon" type="image/gif" href="../beeld/favicon.gif?v=2">
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      background-color: #eb5696; /* Roze achtergrondkleur */
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      overflow: hidden;
-    }
-
-    /* De container met de statische achtergrond (bord + mes + vork) */
-    #bord-container {
-      position: relative;
-      width: 100vw;
-      max-width: 1200px;
-      aspect-ratio: 16 / 10; /* Pas dit aan naar de exacte verhouding van je achtergrondafbeelding */
-      background-image: url('../beeld/fork.PNG');
-      background-size: contain;
-      background-repeat: no-repeat;
-      background-position: center;
-      cursor: pointer;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    /* Alle losse PNG-lagen exact op elkaar gestapeld */
-    .laag {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      pointer-events: none; /* Zorgt dat de klik altijd op de container zelf landt */
-      opacity: 0;
-      transition: opacity 0.2s ease; /* Zet op 0s als je een harde knip wilt zonder fade */
-    }
-
-    .laag.zichtbaar {
-      opacity: 1;
-    }
-  </style>
 </head>
 
 <body class="editie-04">

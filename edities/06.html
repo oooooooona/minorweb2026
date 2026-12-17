@@ -6,65 +6,6 @@
   <title>editie 06 - map of sweets</title>
   <link rel="stylesheet" href="../style.css">
   <link rel="icon" type="image/gif" href="../beeld/favicon.gif?v=2">
-  <style>
-    :root { --land:#d1f1e4; --bg:#fff7fc; --pink:#FC60A8; --soft:#f6cbc7; --ink:#7A28CB; }
-    body.editie-06,
-    body.editie-06 * {
-      font-family: system-ui, sans-serif !important;
-      font-style: normal !important;
-      font-weight: 400 !important;
-    }
-    body.editie-06 { margin:0; height:100vh; height:100dvh; overflow:hidden; background:var(--bg); }
-    #map { position:fixed; inset:0; width:100%; height:100%; touch-action:none; cursor:grab; display:block; }
-    #map.drag { cursor:grabbing; }
-    #land * { fill:var(--land); stroke:none; }
-
-    /* stars: solid = recommendation, hollow = want to visit */
-    .pin { cursor:pointer; outline:none; }
-    .pin .shape { stroke-linejoin:round; transition:transform .15s; transform-box:fill-box; transform-origin:center; }
-    .pin.rec .shape { fill:var(--pink); stroke:var(--pink); stroke-width:3; }
-    .pin.wish .shape { fill:var(--bg); stroke:var(--pink); stroke-width:2.2; }
-    .pin:hover .shape, .pin:focus-visible .shape, .pin.on .shape { transform:scale(1.3); }
-    .pin.on.wish .shape { fill:var(--soft); }
-    .pin.hidden { display:none; }
-
-    .tip { position:fixed; z-index:20; pointer-events:none; opacity:0; transform:translate(-50%,-135%);
-      padding:2px 9px; border-radius:99px; background:#eaf7fc; border:1px solid var(--pink);
-      color:#7A28CB; white-space:nowrap; transition:opacity .12s; }
-    .tip.show { opacity:1; }
-
-    .zoom { position:fixed; right:2.5%; top:50%; transform:translateY(-50%); z-index:30; display:flex; flex-direction:column; gap:8px; }
-    .zoom button { width:40px; height:40px; border-radius:50%; border:none; background:var(--soft); color:var(--ink); font:20px system-ui; cursor:pointer; }
-    .zoom button:hover { background:#e6f7ff; }
-
-    /* sidebar (desktop) / bottom sheet (mobile) */
-    #panel { position:fixed; z-index:40; background:var(--bg); color:var(--ink); padding:28px 26px 24px; box-sizing:border-box; overflow:auto;
-      top:0; right:0; bottom:0; width:min(360px,90vw); border-left:2px solid var(--soft);
-      transform:translateX(105%); transition:transform .35s cubic-bezier(.2,.8,.2,1); }
-    #panel.open { transform:none; }
-    #panel .x { position:absolute; top:12px; right:14px; width:36px; height:36px; border:none; border-radius:50%; background:var(--soft); font-size:20px; cursor:pointer; color:var(--ink); }
-    #panel .pill { display:inline-block; padding:3px 12px; border-radius:99px; font:italic 13px Georgia,serif; border:1.5px solid var(--pink); }
-    #panel .pill.rec { background:var(--pink); color:#fff; }
-    #panel h2 { margin:14px 0 2px; font:italic 700 28px/1.1 Georgia,serif; }
-    #panel .place { margin:0 0 16px; opacity:.7; font-size:15px; }
-    #panel .note { font-size:15px; line-height:1.5; margin:0 0 16px; }
-    #panel img { width:100%; border-radius:14px; margin-bottom:16px; }
-    #panel a.go { display:inline-block; padding:9px 18px; border-radius:99px; background:var(--soft); color:var(--ink); text-decoration:none; font:italic 14px Georgia,serif; }
-    #panel .links { display:flex; flex-wrap:wrap; gap:10px; }
-    #panel a.go[hidden] { display:none; }
-    #panel a.go:hover { background:#e6f7ff; }
-    @media (max-width:700px) {
-      #panel { top:auto; left:0; right:0; width:auto; max-height:46vh; border-left:none; border-top:2px solid var(--soft); border-radius:22px 22px 0 0;
-        padding-bottom:calc(24px + env(safe-area-inset-bottom)); transform:translateY(105%); }
-      #panel.open { transform:none; }
-      body.sheet .zoom { display:none; }
-      .zoom { right:10px; }
-    }
-    footer { position:fixed; right:2.5%; bottom:2.5%; z-index:30; }
-    footer a { color:#e87ab8; text-decoration:none; }
-    footer a:hover { text-decoration:underline; }
-    #msg { position:fixed; inset:0; display:none; place-items:center; text-align:center; padding:30px; background:var(--bg); color:var(--pink); }
-  </style>
 </head>
 <body class="editie-06">
 
@@ -80,7 +21,7 @@
   <div class="zoom">
     <button id="zin" aria-label="zoom in">+</button>
     <button id="zout" aria-label="zoom out">−</button>
-    <button id="zreset" aria-label="hele wereld" style="font-size:15px">⌂</button>
+    <button id="zreset" aria-label="hele wereld">⌂</button>
   </div>
 
   <aside id="panel" aria-live="polite">
