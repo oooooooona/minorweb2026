@@ -68,6 +68,16 @@
         { name: "Nutella", image: "../beeld/NUTELLA.png" },
       ],
     ];
+    const quizResultImages = [
+      "../beeld/editie 3/IMG_3579.PNG",
+      "../beeld/editie 3/IMG_3580.PNG",
+      "../beeld/editie 3/IMG_3581.PNG",
+      "../beeld/editie 3/IMG_3582.PNG",
+      "../beeld/editie 3/IMG_3583.PNG",
+      "../beeld/editie 3/IMG_3584.PNG",
+      "../beeld/editie 3/IMG_3585.PNG",
+      "../beeld/editie 3/IMG_3586.PNG",
+    ];
     const quizAnswers = Array(quizQuestions.length).fill(null);
     const quizPrompt = document.querySelector("#quiz-prompt");
     const quizOptions = document.querySelector("#quiz-options");
@@ -126,6 +136,12 @@
       document.querySelector("#quiz-result-toppings").textContent =
         quizAnswers.map((answer) => answer.toLowerCase()).join(" + ");
       document.querySelector("#quiz-result-title").textContent = resultTitle;
+      const resultIndex = quizAnswers.reduce(
+        (index, answer, questionIndex) =>
+          index * 2 + quizQuestions[questionIndex].findIndex((option) => option.name === answer),
+        0,
+      );
+      document.querySelector(".mobile-quiz-art").src = quizResultImages[resultIndex];
     }
 
     quizNext.addEventListener("click", () => {
