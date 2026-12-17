@@ -19,7 +19,7 @@
     <!-- De dubbele cirkel met het bewegende roze segment -->
     <div class="clock-ring" id="clockRing">
       <div class="clock-inner">
-        <span id="timeDisplay">08h50m</span>
+        <span id="timeDisplay">00h00m</span>
       </div>
     </div>
 
@@ -68,7 +68,7 @@
       const scrollFraction = Math.min(Math.max(scrollTop / maxScroll, 0), 1);
 
       // 2. Draai het roze blokje een volledige cirkel rond:
-      // Start op 0deg (12 uur bij 08h50m) en eindigt op 325deg (net voor 12 uur bij ready!)
+      // Start op 0deg (12 uur bij 00h00m) en eindigt op 325deg (net voor 12 uur bij ready!)
       const currentAngle = scrollFraction * 325;
       clockRing.style.setProperty('--angle', `${currentAngle}deg`);
 
@@ -93,7 +93,7 @@
       });
     });
 
-    // Zorg dat stap 1 (08h50m) direct zichtbaar is bij het laden
+    // Zorg dat stap 1 (00h00m) direct zichtbaar is bij het laden
     window.dispatchEvent(new Event('scroll'));
   </script>
 

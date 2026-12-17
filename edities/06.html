@@ -78,11 +78,18 @@ const NS = 'http://www.w3.org/2000/svg';
 let vw, vh, k = 1, tx = 0, ty = 0, kMin = 1, kMax = 60, selected = null, anim = 0;
 
 /* ---------- kaart laden (vector, dus altijd scherp) ---------- */
-fetch('../beeld/worldmapBLUEYES.svg').then(r => r.text()).then(txt => {
+fetch('../beeld/worldmapBLUEYES.svg').then(r => {
+  if (!r.ok) throw new Error(`Kaart laden mislukt: HTTP ${r.status}`);
+  return r.text();
+}).then(txt => {
   const doc = new DOMParser().parseFromString(txt, 'image/svg+xml');
+  if (doc.querySelector('parsererror')) throw new Error('Kaartbestand bevat ongeldige SVG.');
   doc.querySelectorAll('style').forEach(s => s.remove());
   doc.querySelectorAll('path,circle,polygon,rect').forEach(n => { n.removeAttribute('class'); $('land').appendChild(document.importNode(n, true)); });
-}).catch(() => { $('msg').style.display = 'grid'; });
+}).catch(error => {
+  console.error('De kaart kon niet worden geladen:', error);
+  $('msg').style.display = 'grid';
+});
 
 /* ---------- sterren ---------- */
 const starPts = Array.from({length:10}, (_, i) => {
